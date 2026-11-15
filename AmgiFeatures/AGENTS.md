@@ -60,7 +60,7 @@ Reach for an injection point in a sink before importing a Cxx-mode module.
 
 `public` survives on exactly the products an executable links directly:
 `RootFeature` (the app), `WidgetFeature` (the widget), `WatchFeature` (the
-watch), plus the sinks those extensions link. Every other `*Feature` is
+watch), `MacFeature` (the Mac app), plus the sinks those extensions link. Every other `*Feature` is
 `package` throughout — `RootFeature` composes them from inside this package, so
 `public` would be dead reach.
 
@@ -80,6 +80,9 @@ watch), plus the sinks those extensions link. Every other `*Feature` is
   XCPreviewAgent is an app. The three previews are plain `#Preview`s at a
   hand-set frame.
 - `WatchFeature` / `WidgetFeature` — only `@main` stays in the extension target.
+- `MacFeature` — every screen the macOS app renders; macOS-only
+  (`macOSOnly: true`), so AppKit is fine here. The card host reuses
+  `ReviewCore.CardAssetScheme` rather than a copy.
 - `IntentsFeature` — `StudyDeckIntent`, `SyncCollectionIntent`, `DueCountIntent`
   and their entities. The `AppShortcutsProvider` cannot live here; see
   `AmgiApp/AGENTS.md`.

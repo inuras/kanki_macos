@@ -1,18 +1,22 @@
 //
 //  CardAssetScheme.swift
-//  ReviewFeature
+//  ReviewCore
 //
 //  Created by Vladimir Gusev on 16.04.2026.
 //
 
-import Foundation
-import WebKit
+// watchOS has no WebKit; ReviewCore still compiles there for the watch.
+#if canImport(WebKit)
+package import Foundation
+package import WebKit
 import AmgiCardWeb
 import AnkiClients
 import Dependencies
 
+/// Serves `amgi-asset://` URLs to a card web view: collection media and the
+/// bundled MathJax assets. Shared by the iOS and macOS card hosts.
 @MainActor
-final class CardAssetScheme: NSObject, WKURLSchemeHandler {
+package final class CardAssetScheme: NSObject, WKURLSchemeHandler {
     /// In-flight asset reads, keyed by task identity.
     private var tasks: [ObjectIdentifier: Task<Void, Never>] = [:]
 
@@ -20,7 +24,11 @@ final class CardAssetScheme: NSObject, WKURLSchemeHandler {
     /// running on every asset a card referenced.
     @Dependency(\.mediaClient) private var mediaClient
 
-    func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
+    package override init() {
+        super.init()
+    }
+
+    package func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url else {
             urlSchemeTask.didFailWithError(URLError(.badURL))
             return
@@ -65,7 +73,7 @@ final class CardAssetScheme: NSObject, WKURLSchemeHandler {
         }
     }
 
-    func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {
+    package func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {
         tasks.removeValue(forKey: ObjectIdentifier(urlSchemeTask))?.cancel()
     }
 }
@@ -99,3 +107,4 @@ private extension CardAssetScheme {
         task.didFinish()
     }
 }
+#endif

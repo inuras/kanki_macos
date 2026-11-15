@@ -14,6 +14,7 @@ import WebKit
 import UIKit
 import AVFoundation
 import AmgiCardWeb
+import ReviewCore
 
 
 @MainActor

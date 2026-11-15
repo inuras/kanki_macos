@@ -307,6 +307,22 @@ let project = AmgiModule.project(
             watchOS: true
         ),
         AmgiModule.target(
+            "MacFeature",
+            package: "AmgiFeatures",
+            dependencies: [
+                .target(name: "AppCore"),
+                .target(name: "ReviewCore"),
+                .project(target: "AnkiKit", path: .relativeToRoot(".")),
+                .project(target: "AnkiBackend", path: .relativeToRoot(".")),
+                .project(target: "AnkiClients", path: .relativeToRoot(".")),
+                .project(target: "AnkiSync", path: .relativeToRoot(".")),
+                .project(target: "AmgiCardWeb", path: .relativeToRoot(".")),
+                .project(target: "Theme", path: .relativeToRoot("AmgiUI")),
+                .external(name: "Dependencies"),
+            ],
+            macOSOnly: true
+        ),
+        AmgiModule.target(
             "IntentsFeature",
             package: "AmgiFeatures",
             dependencies: [

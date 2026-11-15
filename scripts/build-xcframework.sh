@@ -32,6 +32,7 @@ export AMGI_EN_ONLY=1
 
 export IPHONEOS_DEPLOYMENT_TARGET="17.0"
 export WATCHOS_DEPLOYMENT_TARGET="11.0"
+export MACOSX_DEPLOYMENT_TARGET="15.0"
 
 # The crate is a cdylib, not a staticlib, and it ships as a *dynamic* framework.
 # That is load-bearing for SwiftUI previews: XCPreviewAgent JIT-links a package
@@ -42,15 +43,24 @@ export WATCHOS_DEPLOYMENT_TARGET="11.0"
 # Do not switch this back to `staticlib` without re-breaking that.
 # -Wl,-x drops local symbols at link time (~2 MB). Unlike a post-link `strip`,
 # ld lays out its own string pool, so the LINKEDIT alignment check below still holds.
-export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-install_name,@rpath/AnkiRustLib.framework/AnkiRustLib -C link-arg=-Wl,-x"
+#
+# The install name differs per platform: iOS and watchOS frameworks are shallow
+# bundles, while a macOS framework is versioned and its binary lives under
+# Versions/A. It is set at link time for the same alignment reason — a post-link
+# `install_name_tool -id` would rewrite the load commands cargo laid out.
+COMMON_RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-x"
+MACOS_RUSTFLAGS="$COMMON_RUSTFLAGS -C link-arg=-Wl,-install_name,@rpath/AnkiRustLib.framework/Versions/A/AnkiRustLib"
+export RUSTFLAGS="$COMMON_RUSTFLAGS -C link-arg=-Wl,-install_name,@rpath/AnkiRustLib.framework/AnkiRustLib"
 
 # watchOS is a tier-3 Rust target: std isn't distributed, so we build it from
 # source with -Z build-std on nightly. Requires: rustup toolchain install nightly
 # && rustup component add rust-src --toolchain nightly.
+# Opt-in with AMGI_WATCHOS=1; without the slice the AmgiWatchApp target won't link.
 NIGHTLY="${NIGHTLY_TOOLCHAIN:-nightly}"
+BUILD_WATCHOS="${AMGI_WATCHOS:-0}"
 
 echo "==> Using protoc: $PROTOC"
-echo "==> Deployment target: iOS $IPHONEOS_DEPLOYMENT_TARGET / watchOS $WATCHOS_DEPLOYMENT_TARGET"
+echo "==> Deployment target: iOS $IPHONEOS_DEPLOYMENT_TARGET / watchOS $WATCHOS_DEPLOYMENT_TARGET / macOS $MACOSX_DEPLOYMENT_TARGET"
 echo "==> Building for iOS device (aarch64-apple-ios)..."
 cargo build --locked \
     --manifest-path "$BRIDGE_DIR/Cargo.toml" \
@@ -63,17 +73,28 @@ cargo build --locked \
     --target aarch64-apple-ios-sim \
     --release
 
-echo "==> Building for watchOS simulator (aarch64-apple-watchos-sim, build-std)..."
-# ponytail: sim slice only. The watchOS *device* target is arm64_32-apple-watchos
-# (ILP32); add it here the same way once a physical-watch build is actually needed.
-cargo "+$NIGHTLY" build --locked \
-    -Z build-std=std,panic_abort \
+if [ "$BUILD_WATCHOS" = "1" ]; then
+    echo "==> Building for watchOS simulator (aarch64-apple-watchos-sim, build-std)..."
+    # ponytail: sim slice only. The watchOS *device* target is arm64_32-apple-watchos
+    # (ILP32); add it here the same way once a physical-watch build is actually needed.
+    cargo "+$NIGHTLY" build --locked \
+        -Z build-std=std,panic_abort \
+        --manifest-path "$BRIDGE_DIR/Cargo.toml" \
+        --target aarch64-apple-watchos-sim \
+        --release
+fi
+
+# macOS is Apple Silicon only: the Mac app ships arm64 (ARCHS[sdk=macosx*] in
+# AmgiModule+Project.swift). The target's default CPU is already apple-m1.
+# Requires: rustup target add aarch64-apple-darwin
+echo "==> Building for macOS (aarch64-apple-darwin)..."
+RUSTFLAGS="$MACOS_RUSTFLAGS" cargo build --locked \
     --manifest-path "$BRIDGE_DIR/Cargo.toml" \
-    --target aarch64-apple-watchos-sim \
+    --target aarch64-apple-darwin \
     --release
 
 # Wrap one cdylib into AnkiRustLib.framework. $1 = rust triple, $2 = slice name,
-# $3 = CFBundleSupportedPlatforms entry, $4 = MinimumOSVersion.
+# $3 = CFBundleSupportedPlatforms entry, $4 = minimum OS version.
 make_framework() {
     local triple="$1" slice="$2" platform="$3" minos="$4"
     local dylib="$BRIDGE_DIR/target/$triple/release/libanki_bridge_ios.dylib"
@@ -82,7 +103,20 @@ make_framework() {
     local fw="$STAGE_DIR/$slice/AnkiRustLib.framework"
     rm -rf "$fw"
 
-    local root="$fw" plist_dir="$fw"
+    # macOS refuses to load or sign a shallow framework: the binary, headers and
+    # module map live under Versions/A, Info.plist under Versions/A/Resources,
+    # and the top level holds only symlinks.
+    local root="$fw" plist_dir="$fw" minos_key="MinimumOSVersion"
+    if [ "$platform" = "MacOSX" ]; then
+        root="$fw/Versions/A"
+        plist_dir="$root/Resources"
+        minos_key="LSMinimumSystemVersion"
+        mkdir -p "$plist_dir"
+        ln -s A "$fw/Versions/Current"
+        for entry in AnkiRustLib Headers Modules Resources; do
+            ln -s "Versions/Current/$entry" "$fw/$entry"
+        done
+    fi
     mkdir -p "$root/Headers" "$root/Modules"
     cp "$dylib" "$root/AnkiRustLib"
     cp "$HEADER" "$root/Headers/"
@@ -108,7 +142,7 @@ MODULEMAP
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>CFBundleSupportedPlatforms</key><array><string>$platform</string></array>
-    <key>MinimumOSVersion</key><string>$minos</string>
+    <key>$minos_key</key><string>$minos</string>
 </dict>
 </plist>
 PLIST
@@ -120,39 +154,51 @@ echo "==> Staging frameworks..."
 rm -rf "$STAGE_DIR"
 make_framework aarch64-apple-ios            ios-device  iPhoneOS        "$IPHONEOS_DEPLOYMENT_TARGET"
 make_framework aarch64-apple-ios-sim        ios-sim     iPhoneSimulator "$IPHONEOS_DEPLOYMENT_TARGET"
+[ "$BUILD_WATCHOS" = "1" ] && \
 make_framework aarch64-apple-watchos-sim    watchos-sim WatchSimulator  "$WATCHOS_DEPLOYMENT_TARGET"
+make_framework aarch64-apple-darwin         macos       MacOSX          "$MACOSX_DEPLOYMENT_TARGET"
 
 echo "==> Packaging XCFramework..."
 rm -rf "$OUTPUT_DIR"
-xcodebuild -create-xcframework \
-    -framework "$STAGE_DIR/ios-device/AnkiRustLib.framework" \
-    -framework "$STAGE_DIR/ios-sim/AnkiRustLib.framework" \
-    -framework "$STAGE_DIR/watchos-sim/AnkiRustLib.framework" \
-    -output "$OUTPUT_DIR"
+FRAMEWORK_ARGS=(
+    -framework "$STAGE_DIR/ios-device/AnkiRustLib.framework"
+    -framework "$STAGE_DIR/ios-sim/AnkiRustLib.framework"
+    -framework "$STAGE_DIR/macos/AnkiRustLib.framework"
+)
+[ "$BUILD_WATCHOS" = "1" ] && FRAMEWORK_ARGS+=(-framework "$STAGE_DIR/watchos-sim/AnkiRustLib.framework")
+xcodebuild -create-xcframework "${FRAMEWORK_ARGS[@]}" -output "$OUTPUT_DIR"
 
 echo "==> Restoring cargo binaries over the packaged ones (LINKEDIT alignment)..."
 restore_binary() {
     local triple="$1" slice="$2"
     local dylib="$BRIDGE_DIR/target/$triple/release/libanki_bridge_ios.dylib"
     local packaged="$OUTPUT_DIR/$slice/AnkiRustLib.framework/AnkiRustLib"
+    # A macOS framework's top-level binary is a symlink; write the real file.
+    [ -d "$OUTPUT_DIR/$slice/AnkiRustLib.framework/Versions/A" ] \
+        && packaged="$OUTPUT_DIR/$slice/AnkiRustLib.framework/Versions/A/AnkiRustLib"
     cp "$dylib" "$packaged"
 
     # Fail loudly rather than hand a broken xcframework to every consumer.
-    local stroff
-    stroff=$(otool -l "$packaged" | awk '/LC_SYMTAB/{f=1} f&&/stroff/{print $2; exit}')
-    # An empty stroff would make the arithmetic below read 0 and pass.
-    [ -n "$stroff" ] || { echo "ERROR: $slice: could not parse LC_SYMTAB stroff from otool"; exit 1; }
-    if [ $((stroff % 8)) -ne 0 ]; then
-        echo "ERROR: $slice LC_SYMTAB string pool is mis-aligned (stroff=$stroff)."
-        echo "       ld will reject this framework. See the comment above this check."
-        exit 1
-    fi
-    echo "==> $slice: stroff=$stroff (8-byte aligned)"
+    # A universal binary is checked per architecture.
+    local arch stroff
+    for arch in $(lipo -archs "$packaged"); do
+        stroff=$(otool -arch "$arch" -l "$packaged" | awk '/LC_SYMTAB/{f=1} f&&/stroff/{print $2; exit}')
+        # An empty stroff would make the arithmetic below read 0 and pass.
+        [ -n "$stroff" ] || { echo "ERROR: $slice ($arch): could not parse LC_SYMTAB stroff from otool"; exit 1; }
+        if [ $((stroff % 8)) -ne 0 ]; then
+            echo "ERROR: $slice ($arch) LC_SYMTAB string pool is mis-aligned (stroff=$stroff)."
+            echo "       ld will reject this framework. See the comment above this check."
+            exit 1
+        fi
+        echo "==> $slice ($arch): stroff=$stroff (8-byte aligned)"
+    done
 }
 
 restore_binary aarch64-apple-ios         ios-arm64
 restore_binary aarch64-apple-ios-sim     ios-arm64-simulator
+[ "$BUILD_WATCHOS" = "1" ] && \
 restore_binary aarch64-apple-watchos-sim watchos-arm64-simulator
+restore_binary aarch64-apple-darwin      macos-arm64
 
 echo "==> Done! XCFramework at: $OUTPUT_DIR"
 echo "==> Contents:"

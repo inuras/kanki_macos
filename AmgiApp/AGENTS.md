@@ -18,10 +18,15 @@ contains remote dependencies.
 - **AmgiWidget** — links `WidgetFeature` alone. Keep its deps narrow: it reads
   the app group and has no business reaching the engine.
 - **AmgiWatchApp** — links `WatchFeature` plus the full engine, because
-  `@main WatchApp.swift` bootstraps the collection itself.
+  `@main WatchApp.swift` bootstraps the collection itself. Needs the watchOS
+  engine slice, which `build-xcframework.sh` only builds with `AMGI_WATCHOS=1`.
+- **AmgiMac** (macOS 15+, Apple Silicon only) — links `MacFeature` plus the
+  engine; `@main AmgiMacApp.swift` bootstraps the collection at the iOS
+  profile path. Sandboxed (network client, user-selected files). Build it with
+  its own `AmgiMac` scheme.
 
-`Sources/Watch` and `Sources/Widgets` are excluded from the app's source glob, so the
-iOS target proper is those two root files.
+`Sources/Watch`, `Sources/Widgets` and `Sources/Mac` are excluded from the app's
+source glob, so the iOS target proper is those two root files.
 
 ## Rules
 

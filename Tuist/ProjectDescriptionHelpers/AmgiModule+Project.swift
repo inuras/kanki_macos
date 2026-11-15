@@ -13,6 +13,8 @@ extension AmgiModule {
             "ENABLE_ENHANCED_SECURITY": "YES",
             // The Rust XCFramework has no arm64e slice, including on watchOS.
             "ENABLE_POINTER_AUTHENTICATION": "NO",
+            // The Mac app is Apple Silicon only; the XCFramework has no x86_64 slice.
+            "ARCHS[sdk=macosx*]": "arm64",
             "LOCALIZED_STRING_SWIFTUI_SUPPORT": "YES",
             "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
             // Keep CAS caching on; the libcxxshim warning is cosmetic (agents/known-issues.md).

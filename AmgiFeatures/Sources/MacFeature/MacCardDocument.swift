@@ -1,0 +1,93 @@
+//
+//  MacCardDocument.swift
+//  MacFeature
+//
+
+import AmgiCardWeb
+import AnkiKit
+import Foundation
+
+/// Builds the self-contained HTML page the Mac card web view loads for one
+/// side of a card.
+///
+/// Leaner than the iOS bridge frame (`ReviewFeature/CardHTMLBuilder`): the page
+/// is reloaded per side instead of patched over a JS bridge, and it covers what
+/// a desktop review needs — template CSS, night mode, media, audio replay and
+/// autoplay, and MathJax.
+enum MacCardDocument {
+    static func html(
+        cardHTML: String,
+        css: String,
+        ordinal: UInt32,
+        isDarkMode: Bool,
+        skippingAutoplayOf skipped: [String]
+    ) -> String {
+        let body = CardHTMLRewriter.rewrite(cardHTML)
+        let nightClass = isDarkMode ? "night_mode nightMode" : ""
+        let colorScheme = isDarkMode ? "dark" : "light"
+        let textColor = isDarkMode ? "#f5f5f5" : "#1a1a1a"
+        let background = isDarkMode ? "#1e1e1e" : "#ffffff"
+        let skippedJSON = (try? JSONEncoder().encode(skipped)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+
+        return """
+        <!DOCTYPE html>
+        <html class="\(nightClass)">
+        <head>
+        <meta charset="utf-8">
+        \(CardAssetPath.mediaBaseTag())
+        <style>
+        :root { color-scheme: \(colorScheme); }
+        html, body { margin: 0; padding: 0; }
+        body { color: \(textColor); background: \(background); padding: 24px; \
+        font-family: -apple-system, "Helvetica Neue", sans-serif; font-size: 20px; }
+        img { max-width: 100%; height: auto; }
+        hr#answer { opacity: 0.3; }
+        .amgi-play { border: none; background: transparent; font-size: 1.2em; cursor: pointer; \
+        color: inherit; opacity: 0.7; }
+        .amgi-play:hover { opacity: 1; }
+        </style>
+        <style>\(css)</style>
+        <script src="\(CardAssetPath.mathJaxConfigScriptURLString)"></script>
+        <script src="\(CardAssetPath.mathJaxCoreScriptURLString)" async></script>
+        </head>
+        <body class="card card\(ordinal + 1) \(nightClass)">
+        \(body)
+        <script>
+        function amgiStopAll() {
+          document.querySelectorAll("audio").forEach(a => { a.pause(); a.currentTime = 0; });
+        }
+        function amgiPlay(id) {
+          amgiStopAll();
+          const el = document.getElementById(id);
+          if (el) { el.play(); }
+          return false;
+        }
+        // Plays this side's sounds in order, skipping the ones the question
+        // side already played (an answer template usually embeds {{FrontSide}}).
+        (function () {
+          const skipped = new Set(\(skippedJSON));
+          const queue = Array.from(document.querySelectorAll("audio")).filter(a => {
+            const name = decodeURIComponent((a.getAttribute("src") || "").split("/").pop());
+            return !skipped.has(name);
+          });
+          let i = 0;
+          function next() {
+            if (i >= queue.length) { return; }
+            const el = queue[i++];
+            el.addEventListener("ended", next, { once: true });
+            el.play().catch(next);
+          }
+          next();
+        })();
+        // mathjax.js sets startup.typeset = false; typeset once startup settles.
+        window.addEventListener("load", () => {
+          if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+            MathJax.startup.promise.then(() => MathJax.typesetPromise());
+          }
+        });
+        </script>
+        </body>
+        </html>
+        """
+    }
+}
