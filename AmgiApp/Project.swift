@@ -10,6 +10,17 @@ let cxxSettings: SettingsDictionary = [
     "OTHER_SWIFT_FLAGS": "$(inherited) -cxx-interoperability-mode=default",
 ]
 
+// Every executable that links the static first-party frameworks needs this.
+// `DeckClient+Live.swift` and `StatsClient+Live.swift` hold nothing but a
+// `DependencyKey` conformance; no symbol in them is referenced, so ld drops
+// the archive member and swift-dependencies falls back to the unimplemented
+// test client ("DependenciesMacros.Unimplemented error 1" at runtime). `-ObjC`
+// loads every member that carries Objective-C/Swift image info, which keeps
+// the conformances. See agents/known-issues.md.
+let staticLinkSettings: SettingsDictionary = [
+    "OTHER_LDFLAGS": "$(inherited) -ObjC",
+]
+
 let project = Project(
     name: "AmgiApp",
     options: .options(
@@ -25,7 +36,7 @@ let project = Project(
             bundleId: "com.amgiapp.AmgiApp",
             deploymentTargets: .iOS("18.0"),
             infoPlist: .file(path: "Info.plist"),
-            sources: [.glob("Sources/**", excluding: ["Sources/Widgets/**", "Sources/Watch/**"])],
+            sources: [.glob("Sources/**", excluding: ["Sources/Widgets/**", "Sources/Watch/**", "Sources/Mac/**"])],
             resources: [
                 "Resources/Assets.xcassets",
                 "Resources/AppIcons/**",
@@ -41,7 +52,7 @@ let project = Project(
                 .sdk(name: "WidgetKit", type: .framework),
                 .target(name: "AmgiWidget"),
             ],
-            settings: .settings(base: cxxSettings.merging([
+            settings: .settings(base: cxxSettings.merging(staticLinkSettings).merging([
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "Dojang",
                 "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphone*]": "Handwritten DeepTeal Midnight Celadon Persimmon",
             ]) { _, value in value })
@@ -89,10 +100,44 @@ let project = Project(
                 .external(name: "SwiftNavigation"),
                 .external(name: "Sharing"),
             ],
-            settings: .settings(base: [
+            settings: .settings(base: staticLinkSettings.merging([
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                 "SKIP_INSTALL": "YES",
-            ])
+            ]) { _, value in value })
+        ),
+        .target(
+            name: "AmgiMac",
+            destinations: [.mac],
+            product: .app,
+            bundleId: "com.amgiapp.AmgiMac",
+            deploymentTargets: .macOS("15.0"),
+            infoPlist: .extendingDefault(with: [
+                "CFBundleDisplayName": "Amgi",
+                "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+                "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+                "LSApplicationCategoryType": "public.app-category.education",
+                // macOS counterpart of UIAppFonts: every font in the bundled Fonts folder.
+                "ATSApplicationFontsPath": "Fonts",
+            ]),
+            sources: ["Sources/Mac/**"],
+            resources: [
+                "Resources/AppIcons/**",
+                .folderReference(path: "Resources/mathjax"),
+                .folderReference(path: "Resources/Fonts"),
+            ],
+            entitlements: .file(path: "AmgiMac.entitlements"),
+            dependencies: [
+                .project(target: "MacFeature", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "AppCore", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "AnkiBackend", path: .relativeToRoot(".")),
+                .project(target: "AnkiClients", path: .relativeToRoot(".")),
+                .project(target: "Theme", path: .relativeToRoot("AmgiUI")),
+                .external(name: "Dependencies"),
+            ],
+            settings: .settings(base: staticLinkSettings.merging([
+                "ASSETCATALOG_COMPILER_APPICON_NAME": "Dojang",
+                "ENABLE_HARDENED_RUNTIME": "YES",
+            ]) { _, value in value })
         ),
         .target(
             name: "AmgiAppTests",
@@ -116,6 +161,14 @@ let project = Project(
         ),
     ],
     schemes: [
+        .scheme(
+            name: "AmgiMac",
+            buildAction: .buildAction(targets: ["AmgiMac"]),
+            runAction: .runAction(configuration: .debug, executable: "AmgiMac"),
+            archiveAction: .archiveAction(configuration: .release),
+            profileAction: .profileAction(configuration: .release, executable: "AmgiMac"),
+            analyzeAction: .analyzeAction(configuration: .debug)
+        ),
         .scheme(
             name: "AmgiWatchApp",
             buildAction: .buildAction(targets: ["AmgiWatchApp"]),

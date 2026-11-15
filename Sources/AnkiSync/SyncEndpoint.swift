@@ -14,6 +14,13 @@ public import Foundation
 /// sync settings — and each carried its own copy of the scheme handling,
 /// so a fix to one never reached the other two.
 public enum SyncEndpoint: Sendable {
+    /// AnkiWeb. Store it explicitly rather than leaving the endpoint empty:
+    /// the bridge always sets the proto's optional `endpoint`, so an empty
+    /// string reaches Rust as `Some("")` and fails URL parsing with "Invalid
+    /// sync server specified". Rust only defaults to this URL when the field
+    /// is absent. Same value as rslib's `sync/http_client/mod.rs`.
+    public static let ankiWeb = "https://sync.ankiweb.net/"
+
     public enum ValidationError: LocalizedError, Sendable {
         case empty
         case insecureScheme

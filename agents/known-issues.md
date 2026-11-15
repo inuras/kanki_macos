@@ -27,3 +27,13 @@ Behaviour that looks like a bug in the code you are touching, and is not.
   `AmgiApp/Project.swift`.
 - **`CODE_SIGNING_ALLOWED=NO` breaks a keychain test.** See
   `agents/build-and-verify.md`.
+- **A `@Dependency` client throws `DependenciesMacros.Unimplemented error 1`
+  in a running app.** Its `liveValue` was never linked. The first-party
+  modules are static frameworks, and ld only pulls an archive member when a
+  symbol in it is referenced; a `*+Live.swift` that holds nothing but the
+  `DependencyKey` conformance (`DeckClient`, `StatsClient`) has no such
+  symbol, so the member is dropped and swift-dependencies falls back to the
+  test stub. Every executable target in `AmgiApp/Project.swift` therefore
+  links with `-ObjC` (`staticLinkSettings`). Check a binary with
+  `nm <app>.debug.dylib | awk '{print $NF}' | xcrun swift-demangle | grep "DeckClient : Dependencies.DependencyKey"`
+  — one line means it is linked. A new executable target needs the same flag.

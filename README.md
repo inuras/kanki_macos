@@ -52,8 +52,9 @@ The full list is in **[Documentation/FEATURES.md](Documentation/FEATURES.md)**.
 
 ## Quick start
 
-Install the toolchain first — Xcode 26, Rust (stable *and* nightly, for the
-watchOS slice), protoc and Tuist (pinned in `mise.toml`).
+Install the toolchain first — Xcode 26, Rust stable (plus nightly if you want
+the opt-in watchOS slice, `AMGI_WATCHOS=1`), protoc and Tuist (pinned in
+`mise.toml`).
 **[Documentation/BUILDING.md](Documentation/BUILDING.md)** has the exact
 commands, plus how to run the tests.
 
@@ -68,6 +69,20 @@ mise exec -- tuist install                # resolve packages for native Xcode ta
 mise exec -- tuist generate --path AmgiApp --no-open
 open AmgiApp/AmgiApp.xcworkspace
 ```
+
+### Using the Mac app
+
+Select the `AmgiMac` scheme (macOS 15+, Apple Silicon) and run.
+
+1. **Sign in:** Collection ▸ Sign In…. Leave *Server* empty for AnkiWeb — the
+   account you use on ankiweb.net, AnkiMobile or desktop Anki — or enter your
+   self-hosted sync server's URL.
+2. **First sync** runs after sign-in. On an empty Mac collection the server
+   asks for a full download; choose **Download from Server**.
+3. **Study:** pick a deck in the sidebar, then **Study Now** (⌘↩). Space or
+   Return shows the answer; `1`–`4` rate Again/Hard/Good/Easy (Space again is
+   Good); `Z` or ⌘Z undoes; Esc returns to the decks.
+4. **Sync again** with ⌘Y or the toolbar button; ⌘R reloads the deck list.
 
 ## Documentation
 
