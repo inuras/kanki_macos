@@ -1,155 +1,169 @@
-<h1 align="center">Amgi</h1>
+<p align="center">
+  <img src="assets/kanki-icon.png" width="128" alt="Kanki icon">
+</p>
+
+<h1 align="center">Kanki</h1>
 
 <p align="center">
-  <em>암기 (amgi) — Korean for "memorization"</em>
+  A native macOS flashcard app, compatible with Anki and AnkiWeb.
 </p>
 
 <p align="center">
-  An open-source, offline-first Anki-compatible iOS flashcard client with sync server support.
-</p>
-
-<p align="center">
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Apple%20Silicon-arm64-000000?logo=apple&logoColor=white" alt="Apple Silicon">
   <img src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white" alt="Swift 6.2">
-  <img src="https://img.shields.io/badge/iOS-18%2B-000000?logo=apple&logoColor=white" alt="iOS 18+">
-  <img src="https://img.shields.io/badge/watchOS-11%2B-000000?logo=apple&logoColor=white" alt="watchOS 11+">
   <img src="https://img.shields.io/badge/Rust-FFI-DEA584?logo=rust&logoColor=white" alt="Rust FFI">
   <img src="https://img.shields.io/badge/License-AGPL--3.0-blue" alt="AGPL-3.0">
 </p>
 
 ---
 
-Amgi wraps the official [ankitects/anki](https://github.com/ankitects/anki) Rust backend via C FFI, giving you a native SwiftUI experience backed by the same battle-tested engine that powers Anki Desktop and AnkiDroid. Sync your decks with any compatible sync server (including self-hosted), study with FSRS scheduling, and keep your review history in perfect sync across all your devices.
+Kanki is a SwiftUI Mac app built on the official
+[Anki](https://github.com/ankitects/anki) engine. Scheduling (FSRS), card
+rendering, search, import and sync are the upstream Rust code, compiled for
+Apple Silicon and called from Swift, so your collection behaves exactly as it
+does in Anki Desktop, AnkiMobile and AnkiDroid.
 
-## Screenshots
+Kanki started as a macOS port of [Amgi](https://github.com/antigluten/amgi),
+an open-source iOS Anki client, and shares its engine and modules.
 
-<p align="center">
-  <img src="assets/decks.png" width="19%" alt="Library — due-today hero card with streak, and the deck tree with per-state counts" />
-  <img src="assets/study.png" width="19%" alt="Study — today's queue across every deck, with an up-next list" />
-  <img src="assets/review.png" width="19%" alt="Review — a card showing the next interval on every rating button" />
-  <img src="assets/browse.png" width="19%" alt="Browse — Anki search with deck and tag filter chips" />
-  <img src="assets/stats.png" width="19%" alt="Statistics — streak, last-month summary, and the future-due forecast" />
-</p>
+## Features
 
-<!--
-  Gallery slots. Drop a PNG at the path and add it to the row above.
-  assets/reader.png       — EPUB reader with a dictionary lookup popup
-  assets/themes.png       — Appearance settings / theme picker
-  assets/deck-options.png — Per-deck options with the FSRS simulator
-  assets/widget.png       — Home-screen widget
-  assets/watch.png        — watchOS companion app
--->
+- **Sync with AnkiWeb** or your own self-hosted sync server, including full
+  upload/download when collections diverge.
+- **Deck browser**: your deck tree in a sidebar with New / Learning / Due
+  counts.
+- **Keyboard-first review** with desktop Anki's shortcuts. Cards render as full
+  HTML: your templates' CSS, images, audio, MathJax and dark mode.
+- **Import `.apkg` decks** from the File menu, by dragging them onto the
+  window, or by double-clicking them in Finder.
+- **Statistics window** with reviews, a heatmap, intervals and a forecast,
+  filterable by deck.
+- **Settings**: appearance and theme, audio autoplay, interval labels on the
+  answer buttons, sync account, and a database check.
+- **Offline-first**: study without a connection and sync later.
 
-## Highlights
+## Keyboard shortcuts
 
-- **The real FSRS engine** — scheduling, templates, search and sync are the upstream Rust code, not a reimplementation.
-- **Offline-first** — everything works without a connection; sync when you have one.
-- **Any sync server** — AnkiWeb or self-hosted, with a safe merge when collections diverge.
-- **Built-in EPUB reader** — with offline Yomitan-compatible dictionary lookup, so cards come from what you are reading.
-- **Beyond the phone** — home-screen widgets, an Apple Watch app that runs the engine on-device, and Shortcuts/Siri actions.
-- **Image occlusion, card templates, FSRS simulator** — the power-user surface, not a cut-down mobile client.
+| Action | Shortcut |
+|---|---|
+| Show answer | Space or Return |
+| Again / Hard / Good / Easy | 1 / 2 / 3 / 4 (Space = Good) |
+| Replay audio | R |
+| Undo | Z or ⌘Z |
+| Back to decks | Esc |
+| Study selected deck | ⌘↩ |
+| Sync | ⌘Y |
+| Import deck | ⇧⌘I |
+| Statistics | ⌘T |
+| Reload decks | ⌘R |
+| Settings | ⌘, |
 
-The full list is in **[Documentation/FEATURES.md](Documentation/FEATURES.md)**.
+## Getting started
 
-## Quick start
+1. **Sign in:** Collection ▸ Sign In…. Leave *Server* empty to use AnkiWeb
+   (the account from ankiweb.net, AnkiMobile or Anki Desktop), or enter the
+   URL of your own sync server.
+2. **First sync:** on a new Mac the server asks for a full download; choose
+   **Download from Server**.
+3. **Study:** select a deck in the sidebar, then **Study Now**.
 
-Install the toolchain first — Xcode 26, Rust stable (plus nightly if you want
-the opt-in watchOS slice, `AMGI_WATCHOS=1`), protoc and Tuist (pinned in
-`mise.toml`).
-**[Documentation/BUILDING.md](Documentation/BUILDING.md)** has the exact
-commands, plus how to run the tests.
+## Building from source
+
+Requirements: a Mac with Apple Silicon, macOS 15 or later, Xcode 26, Rust
+(stable), `protoc` and [mise](https://mise.jdx.dev) (which installs the pinned
+Tuist version).
 
 ```bash
-git clone --recursive https://github.com/antigluten/amgi.git
-cd amgi
+# Toolchain (once)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim
+brew install protobuf mise
 
-./scripts/build-xcframework.sh            # Rust engine → xcframework
-./scripts/generate-protos.sh              # protobuf → Swift types
-mise install                             # install the pinned Tuist version
-mise exec -- tuist install                # resolve packages for native Xcode targets
+# Source
+git clone --recursive -b macos https://github.com/inuras/anki_macos.git
+cd anki_macos
+
+# Rust engine → AnkiRustLib.xcframework (takes a few minutes)
+./scripts/build-xcframework.sh
+
+# Generate the Xcode workspace
+mise install
+mise exec -- tuist install
 mise exec -- tuist generate --path AmgiApp --no-open
-open AmgiApp/AmgiApp.xcworkspace
 ```
 
-### Using the Mac app (Kanki)
+Then either:
 
-Select the `AmgiMac` scheme (macOS 15+, Apple Silicon) and run; it builds
-`Kanki.app`.
+- **Xcode:** `open AmgiApp/AmgiApp.xcworkspace`, select the **AmgiMac**
+  scheme and **My Mac**, and press ⌘R.
+- **Terminal:**
+  ```bash
+  xcodebuild build -workspace AmgiApp/AmgiApp.xcworkspace -scheme AmgiMac \
+    -destination 'platform=macOS,arch=arm64' -derivedDataPath build
+  open build/Build/Products/Debug/Kanki.app
+  ```
 
-1. **Sign in:** Collection ▸ Sign In…. Leave *Server* empty for AnkiWeb — the
-   account you use on ankiweb.net, AnkiMobile or desktop Anki — or enter your
-   self-hosted sync server's URL.
-2. **First sync** runs after sign-in. On an empty Mac collection the server
-   asks for a full download; choose **Download from Server**.
-3. **Study:** pick a deck in the sidebar, then **Study Now** (⌘↩). Space or
-   Return shows the answer; `1`–`4` rate Again/Hard/Good/Easy (Space again is
-   Good); `Z` or ⌘Z undoes; Esc returns to the decks.
-4. **Sync again** with ⌘Y or the toolbar button; ⌘R reloads the deck list.
-5. **Import decks:** File ▸ Import Deck… (⇧⌘I), drop `.apkg` files on the
-   window, or double-click one in Finder.
-6. **Statistics:** View ▸ Statistics (⌘T) or the chart toolbar button.
-7. **Settings** (⌘,): appearance and theme, audio autoplay, interval labels,
-   sync account, and a database check. Press `R` in review to replay audio.
+Re-run `tuist generate` after changing a `Project.swift` or adding or removing
+source files. Rebuild the XCFramework only after changes to `anki-bridge-rs/`
+or `anki-upstream/`.
 
-## Documentation
+> **Keychain prompt:** local builds are signed ad hoc, so macOS asks for
+> keychain access again after each rebuild. Enter your Mac login password and
+> click **Always Allow**. Signing with an Apple development team removes the
+> prompt.
 
-| Document | What it covers |
-|---|---|
-| [Features](Documentation/FEATURES.md) | Everything the app does today |
-| [Building](Documentation/BUILDING.md) | Requirements, setup, build, tests, the watch target |
-| [Architecture](Documentation/ARCHITECTURE.md) | Layers, package layout, design decisions |
-| [Rust bridge](Documentation/RUST_BRIDGE.md) | The C FFI seam, protobuf dispatch, the build pipeline |
-| [Data flows](Documentation/DATA_FLOWS.md) | Sync, study, browse, stats and widgets, RPC by RPC |
-| [Code style](Documentation/CODE_STYLE.md) | Swift conventions and the module boundaries that matter |
-| [Contributing](CONTRIBUTING.md) | Issues, branches, commits, pull requests |
-| [Changelog](CHANGELOG.md) | What changed in each release |
-
-`AGENTS.md` at the repo root routes a coding agent to a per-package guide
-(`AmgiFeatures/AGENTS.md`, `Sources/AGENTS.md`, …) plus the reference notes in
-`agents/`.
-
-## Architecture in one diagram
+## How it works
 
 ```
-SwiftUI feature modules (AmgiFeatures)
+SwiftUI (MacFeature)
     |
-@DependencyClient structs (AnkiClients)
+@DependencyClient clients (AnkiClients)
     |
 Service facades (AnkiServices)
     |
 Typed protobuf requests (AnkiProtoBridge)
     |
-AnkiBackend (Swift wrapper)
+AnkiBackend (Swift wrapper)  →  C FFI (4 functions)
     |
-C FFI (4 functions)
-    |
-Rust dynamic framework (ankitects/anki rslib)
+Anki's Rust engine (rslib), as a dynamic framework
 ```
 
-Swift owns the UI. Rust owns everything else — database, sync, FSRS scheduling, card templates, search, import/export, statistics.
+Swift owns the interface; Rust owns the collection database, sync, FSRS
+scheduling, card templates, search and import/export.
 
-## Tech stack
+| Path | What |
+|---|---|
+| `AmgiFeatures/Sources/MacFeature/` | Every Kanki screen: sidebar, review, import, statistics, settings |
+| `AmgiApp/Sources/Mac/` | `@main` app entry and collection bootstrap |
+| `Sources/` | The engine surface, from Swift clients down to the Rust FFI |
+| `anki-bridge-rs/`, `anki-upstream/` | The Rust crate and the upstream Anki source |
+| `scripts/build-xcframework.sh` | Builds the engine for macOS and iOS |
 
-- **UI**: SwiftUI with strict concurrency (Swift 6.2, language mode v6)
-- **Dependency Injection**: [swift-dependencies](https://github.com/pointfreeco/swift-dependencies) (`@DependencyClient` struct-closure pattern)
-- **Backend**: [ankitects/anki](https://github.com/ankitects/anki) Rust crate via C FFI
-- **Serialization**: Protocol Buffers (25 .proto service definitions)
-- **Database**: SQLite (owned by Rust backend)
-- **EPUB**: vendored [EPUBKit](Libraries/EPUBKit) (MIT), with `hoshidicts` for Yomitan dictionaries
-- **Build**: Tuist generates the app, widget, watch, library and test targets from Swift manifests
+The same repository still contains the Amgi iOS app, widget and watch targets.
+See [Documentation/ARCHITECTURE.md](Documentation/ARCHITECTURE.md) and
+[Documentation/RUST_BRIDGE.md](Documentation/RUST_BRIDGE.md) for details.
 
 ## License
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** because it incorporates [ankitects/anki](https://github.com/ankitects/anki) (copyright Ankitects Pty Ltd), which is also AGPL-3.0. See [LICENSE](LICENSE) for the full license text.
+Kanki is licensed under the **GNU Affero General Public License v3.0
+(AGPL-3.0)**, because it incorporates [ankitects/anki](https://github.com/ankitects/anki)
+(copyright Ankitects Pty Ltd) and [Amgi](https://github.com/antigluten/amgi),
+both AGPL-3.0. See [LICENSE](LICENSE).
 
-The AGPL requires that if you distribute this software or run it as a network service, you must make the complete source code available under the same license.
+If you distribute this software, or run it as a network service, you must make
+the complete source code available under the same license.
 
-## Contributing
-
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, code style, and the development setup. A list of contributors is maintained in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Kanki is an independent project and is not affiliated with or endorsed by
+Ankitects. "Anki" is a trademark of Ankitects Pty Ltd.
 
 ## Acknowledgments
 
-- **[Damien Elmes](https://github.com/dae)** and the [ankitects/anki](https://github.com/ankitects/anki) contributors for the Rust backend that powers this app
-- **[DreamAfar](https://github.com/DreamAfar)** for the v0.0.3 fork that contributed Image Occlusion, the multi-theme system, the Settings tab, the card template editor, retrievability stats, tag management, the rich note editor, and the GitHub Actions IPA workflow
-- **[AnkiDroid](https://github.com/ankidroid/Anki-Android)** for pioneering the Rust backend bridge pattern on mobile
-- **[Point-Free](https://www.pointfree.co/)** for [swift-dependencies](https://github.com/pointfreeco/swift-dependencies)
+- **[Damien Elmes](https://github.com/dae)** and the
+  [Anki](https://github.com/ankitects/anki) contributors, for the engine.
+- **The [Amgi](https://github.com/antigluten/amgi) project and its
+  [contributors](CONTRIBUTORS.md)**, for the iOS client this app is built on.
+- **[AnkiDroid](https://github.com/ankidroid/Anki-Android)**, for pioneering
+  the Rust-backend bridge on mobile.
+- **[Point-Free](https://www.pointfree.co/)**, for
+  [swift-dependencies](https://github.com/pointfreeco/swift-dependencies).
