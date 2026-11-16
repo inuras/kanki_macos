@@ -31,7 +31,7 @@ struct AmgiMacApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Amgi", id: "main") {
+        WindowGroup("Kanki", id: "main") {
             Group {
                 if let startupError {
                     ContentUnavailableView(
@@ -48,6 +48,19 @@ struct AmgiMacApp: App {
         }
         .commands {
             MacCommands()
+        }
+
+        Window("Statistics", id: MacWindowID.statistics) {
+            if startupError == nil {
+                MacStatsWindow()
+                    .themedRoot()
+            }
+        }
+        .defaultSize(width: 900, height: 680)
+
+        Settings {
+            MacSettingsView()
+                .themedRoot()
         }
     }
 

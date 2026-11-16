@@ -3,8 +3,10 @@
 //  MacFeature
 //
 
+import AnkiBackend
 import AnkiClients
 import AnkiKit
+import AnkiServices
 import AnkiSync
 import Dependencies
 import Foundation
@@ -40,11 +42,22 @@ final class MacAppModel {
     var isPresentingLogin = false
     var fullSyncPrompt: FullSyncPrompt?
     var selectedDeckID: DeckID?
+    var isImporting = false
+    var isPresentingImporter = false
+    /// Result of the last import, shown in an alert.
+    var importResult: ImportResult?
     /// Set while a review session owns the detail column.
     var studyingDeck: DeckInfo?
 
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
     @ObservationIgnored @Dependency(\.syncClient) private var syncClient
+    @ObservationIgnored @Dependency(\.importExportService) private var importExportService
+
+    struct ImportResult: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
+    }
 
     var tree: [DeckTreeNode] {
         if case .loaded(let tree) = state { return tree }
@@ -79,7 +92,48 @@ final class MacAppModel {
         }
     }
 
+    /// Imports `.apkg` files picked in the File menu, dropped on the window, or
+    /// opened from Finder. Each file is copied out of its security scope
+    /// first, as on iOS (`ImportHelper`), because the engine reads it by path.
+    func importPackages(_ urls: [URL]) async {
+        let packages = urls.filter { $0.pathExtension.lowercased() == "apkg" }
+        guard !packages.isEmpty, !isImporting else { return }
+        isImporting = true
+        defer { isImporting = false }
+
+        var summaries: [String] = []
+        var failures: [String] = []
+        for url in packages {
+            do {
+                summaries.append("\(url.deletingPathExtension().lastPathComponent): \(try await importPackage(url))")
+            } catch {
+                logger.error("Import failed for \(url.lastPathComponent): \(error)")
+                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        await loadDecks()
+        importResult = ImportResult(
+            title: failures.isEmpty ? "Import Complete" : "Import Finished with Errors",
+            message: (summaries + failures).joined(separator: "\n")
+        )
+    }
+
+    private func importPackage(_ url: URL) async throws -> String {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("apkg")
+        try FileManager.default.copyItem(at: url, to: copy)
+        defer { try? FileManager.default.removeItem(at: copy) }
+        let service = importExportService
+        let path = copy.path
+        return try await backendOffload { try service.importAnkiPackage(path) }
+    }
+
     func sync() async {
+        // Settings can sign out behind this window's back; trust the keychain.
+        isLoggedIn = KeychainHelper.loadHostKey() != nil
         guard isLoggedIn else {
             isPresentingLogin = true
             return

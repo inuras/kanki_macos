@@ -13,6 +13,8 @@ import WebKit
 /// shared `CardAssetScheme`.
 struct MacCardWebView: NSViewRepresentable {
     let document: String
+    /// Bumped by the review view to replay the side's audio without a reload.
+    var replayRequest: Int = 0
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -27,6 +29,10 @@ struct MacCardWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
+        if context.coordinator.replayRequest != replayRequest {
+            context.coordinator.replayRequest = replayRequest
+            webView.evaluateJavaScript("amgiReplay()")
+        }
         // Reloading identical HTML would replay the card's audio.
         guard context.coordinator.loadedDocument != document else { return }
         context.coordinator.loadedDocument = document
@@ -41,6 +47,7 @@ struct MacCardWebView: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate {
         var loadedDocument: String?
+        var replayRequest = 0
 
         /// Links inside a card open in the default browser, never in the card.
         func webView(

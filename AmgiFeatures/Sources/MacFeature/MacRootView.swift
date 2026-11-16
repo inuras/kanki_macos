@@ -5,11 +5,14 @@
 
 import AnkiKit
 public import SwiftUI
+import UniformTypeIdentifiers
 
 /// The main window: deck tree in the sidebar, the selected deck's overview or
 /// its review session in the detail column.
 public struct MacRootView: View {
     @State private var model = MacAppModel()
+    @State private var isDropTargeted = false
+    @Environment(\.openWindow) private var openWindow
 
     public init() {}
 
@@ -21,6 +24,19 @@ public struct MacRootView: View {
             detail
         }
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Import Deck", systemImage: "square.and.arrow.down") {
+                    model.isPresentingImporter = true
+                }
+                .disabled(model.isImporting)
+                .help("Import an .apkg deck (⇧⌘I)")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Statistics", systemImage: "chart.bar.xaxis") {
+                    openWindow(id: MacWindowID.statistics)
+                }
+                .help("Show your progress (⌘T)")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     Task { await model.sync() }
@@ -62,6 +78,41 @@ public struct MacRootView: View {
                 Text("The server has no collection yet. Upload this Mac's collection to it?")
             }
         }
+        .fileImporter(
+            isPresented: $model.isPresentingImporter,
+            allowedContentTypes: [.ankiPackage],
+            allowsMultipleSelection: true
+        ) { result in
+            if case .success(let urls) = result {
+                Task { await model.importPackages(urls) }
+            }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            let packages = urls.filter { $0.pathExtension.lowercased() == "apkg" }
+            guard !packages.isEmpty else { return false }
+            Task { await model.importPackages(packages) }
+            return true
+        } isTargeted: { isDropTargeted = $0 }
+        .overlay { if isDropTargeted { dropOverlay } }
+        .overlay { if model.isImporting { importingOverlay } }
+        // Double-clicking an .apkg in Finder, or dropping it on the Dock icon.
+        .onOpenURL { url in
+            Task { await model.importPackages([url]) }
+        }
+        // Route Finder opens to this window instead of spawning a new one.
+        .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+        .alert(
+            model.importResult?.title ?? "",
+            isPresented: Binding(
+                get: { model.importResult != nil },
+                set: { if !$0 { model.importResult = nil } }
+            ),
+            presenting: model.importResult
+        ) { _ in
+            Button("OK") {}
+        } message: { result in
+            Text(result.message)
+        }
         .focusedSceneValue(\.macAppModel, model)
         .task { await model.loadDecks() }
     }
@@ -83,9 +134,27 @@ public struct MacRootView: View {
             ContentUnavailableView(
                 "Select a Deck",
                 systemImage: "rectangle.stack",
-                description: Text("Choose a deck in the sidebar to see its cards and start studying.")
+                description: Text("Choose a deck in the sidebar to start studying, or drop an .apkg file here to import one.")
             )
         }
+    }
+
+    private var dropOverlay: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
+            .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                Label("Drop .apkg to import", systemImage: "square.and.arrow.down")
+                    .font(.title2.weight(.semibold))
+            }
+            .padding(8)
+            .allowsHitTesting(false)
+    }
+
+    private var importingOverlay: some View {
+        ProgressView("Importing…")
+            .padding(24)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var fullSyncTitle: String {

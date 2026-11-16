@@ -112,16 +112,36 @@ let project = Project(
             bundleId: "com.amgiapp.AmgiMac",
             deploymentTargets: .macOS("15.0"),
             infoPlist: .extendingDefault(with: [
-                "CFBundleDisplayName": "Amgi",
+                "CFBundleDisplayName": "Kanki",
+                "CFBundleName": "Kanki",
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "LSApplicationCategoryType": "public.app-category.education",
                 // macOS counterpart of UIAppFonts: every font in the bundled Fonts folder.
                 "ATSApplicationFontsPath": "Fonts",
+                // Lets Finder open .apkg files with the app (double-click, drop on the Dock icon).
+                "CFBundleDocumentTypes": .array([
+                    .dictionary([
+                        "CFBundleTypeName": "Anki Deck Package",
+                        "CFBundleTypeRole": "Viewer",
+                        "LSHandlerRank": "Alternate",
+                        "LSItemContentTypes": .array(["com.amgiapp.anki-package"]),
+                    ]),
+                ]),
+                "UTImportedTypeDeclarations": .array([
+                    .dictionary([
+                        "UTTypeIdentifier": "com.amgiapp.anki-package",
+                        "UTTypeDescription": "Anki Deck Package",
+                        "UTTypeConformsTo": .array(["public.data", "public.archive"]),
+                        "UTTypeTagSpecification": .dictionary([
+                            "public.filename-extension": .array(["apkg"]),
+                        ]),
+                    ]),
+                ]),
             ]),
             sources: ["Sources/Mac/**"],
             resources: [
-                "Resources/AppIcons/**",
+                "Resources/MacAssets.xcassets",
                 .folderReference(path: "Resources/mathjax"),
                 .folderReference(path: "Resources/Fonts"),
             ],
@@ -135,7 +155,9 @@ let project = Project(
                 .external(name: "Dependencies"),
             ],
             settings: .settings(base: staticLinkSettings.merging([
-                "ASSETCATALOG_COMPILER_APPICON_NAME": "Dojang",
+                // The target keeps its AmgiMac name; the shipped app is Kanki.app.
+                "PRODUCT_NAME": "Kanki",
+                "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                 "ENABLE_HARDENED_RUNTIME": "YES",
             ]) { _, value in value })
         ),

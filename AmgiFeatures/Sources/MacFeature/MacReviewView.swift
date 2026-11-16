@@ -4,18 +4,22 @@
 //
 
 import AnkiKit
+import AppCore
 import ReviewCore
 import SwiftUI
 import Theme
 
 /// Keyboard-first review, with desktop Anki's bindings:
 /// Space/Return shows the answer, then 1–4 rate (Space/Return = Good);
-/// Z or ⌘Z undoes; Escape leaves.
+/// R replays the audio; Z or ⌘Z undoes; Escape leaves.
 struct MacReviewView: View {
     let deck: DeckInfo
     let onExit: () -> Void
 
     @State private var session: ReviewSession
+    @State private var replayRequest = 0
+    @AppStorage(MacPreferences.autoplayAudio, store: AppGroup.defaults) private var autoplayAudio = true
+    @AppStorage(ReviewPreferences.Keys.showNextReviewTime, store: AppGroup.defaults) private var showIntervals = true
     @FocusState private var isFocused: Bool
     @FocusState private var isTypingAnswer: Bool
     @Environment(\.colorScheme) private var colorScheme
@@ -40,7 +44,7 @@ struct MacReviewView: View {
             } else if session.isFinished {
                 finishedView
             } else {
-                MacCardWebView(document: document)
+                MacCardWebView(document: document, replayRequest: replayRequest)
                 Divider()
                 bottomBar
             }
@@ -51,6 +55,10 @@ struct MacReviewView: View {
             ToolbarItem(placement: .navigation) {
                 Button("Decks", systemImage: "chevron.backward", action: onExit)
                     .help("Back to decks (Esc)")
+            }
+            ToolbarItem {
+                Button("Replay Audio", systemImage: "speaker.wave.2") { replayRequest += 1 }
+                    .help("Replay the card's audio (R)")
             }
             ToolbarItem {
                 Button("Undo", systemImage: "arrow.uturn.backward") { session.undo() }
@@ -76,6 +84,7 @@ struct MacReviewView: View {
             css: session.cardCSS,
             ordinal: session.currentCardOrdinal,
             isDarkMode: colorScheme == .dark,
+            autoplay: autoplayAudio,
             skippingAutoplayOf: session.showAnswer ? CardText.soundFilenames(in: session.frontHTML) : []
         )
     }
@@ -132,7 +141,7 @@ struct MacReviewView: View {
             answer(rating)
         } label: {
             VStack(spacing: 2) {
-                Text(session.nextIntervals[rating] ?? " ")
+                Text(showIntervals ? session.nextIntervals[rating] ?? " " : " ")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(title)
@@ -188,6 +197,9 @@ struct MacReviewView: View {
             break
         }
         switch press.characters.lowercased() {
+        case "r" where press.modifiers.isEmpty:
+            replayRequest += 1
+            return .handled
         case "z" where press.modifiers.isEmpty:
             session.undo()
             return .handled

@@ -70,9 +70,10 @@ mise exec -- tuist generate --path AmgiApp --no-open
 open AmgiApp/AmgiApp.xcworkspace
 ```
 
-### Using the Mac app
+### Using the Mac app (Kanki)
 
-Select the `AmgiMac` scheme (macOS 15+, Apple Silicon) and run.
+Select the `AmgiMac` scheme (macOS 15+, Apple Silicon) and run; it builds
+`Kanki.app`.
 
 1. **Sign in:** Collection ▸ Sign In…. Leave *Server* empty for AnkiWeb — the
    account you use on ankiweb.net, AnkiMobile or desktop Anki — or enter your
@@ -83,6 +84,11 @@ Select the `AmgiMac` scheme (macOS 15+, Apple Silicon) and run.
    Return shows the answer; `1`–`4` rate Again/Hard/Good/Easy (Space again is
    Good); `Z` or ⌘Z undoes; Esc returns to the decks.
 4. **Sync again** with ⌘Y or the toolbar button; ⌘R reloads the deck list.
+5. **Import decks:** File ▸ Import Deck… (⇧⌘I), drop `.apkg` files on the
+   window, or double-click one in Finder.
+6. **Statistics:** View ▸ Statistics (⌘T) or the chart toolbar button.
+7. **Settings** (⌘,): appearance and theme, audio autoplay, interval labels,
+   sync account, and a database check. Press `R` in review to replay audio.
 
 ## Documentation
 

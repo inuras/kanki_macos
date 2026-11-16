@@ -8,10 +8,27 @@ public import SwiftUI
 /// Menu-bar commands, routed to the key window's `MacAppModel`.
 public struct MacCommands: Commands {
     @FocusedValue(\.macAppModel) private var model
+    @Environment(\.openWindow) private var openWindow
 
     public init() {}
 
     public var body: some Commands {
+        // The document-style "New" item has nothing to create here.
+        CommandGroup(replacing: .newItem) {}
+        CommandGroup(after: .newItem) {
+            Button("Import Deck…") {
+                model?.isPresentingImporter = true
+            }
+            .keyboardShortcut("i", modifiers: [.command, .shift])
+            .disabled(model == nil || model?.isImporting == true)
+        }
+        CommandGroup(after: .sidebar) {
+            Button("Statistics") {
+                openWindow(id: MacWindowID.statistics)
+            }
+            .keyboardShortcut("t", modifiers: .command)
+            Divider()
+        }
         CommandMenu("Collection") {
             Button("Sync") {
                 Task { await model?.sync() }
@@ -41,6 +58,11 @@ public struct MacCommands: Commands {
             }
         }
     }
+}
+
+/// Scene identifiers shared by the app target and the commands.
+public enum MacWindowID {
+    public static let statistics = "statistics"
 }
 
 extension FocusedValues {

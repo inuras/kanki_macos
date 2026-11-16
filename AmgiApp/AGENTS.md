@@ -20,10 +20,15 @@ contains remote dependencies.
 - **AmgiWatchApp** — links `WatchFeature` plus the full engine, because
   `@main WatchApp.swift` bootstraps the collection itself. Needs the watchOS
   engine slice, which `build-xcframework.sh` only builds with `AMGI_WATCHOS=1`.
-- **AmgiMac** (macOS 15+, Apple Silicon only) — links `MacFeature` plus the
-  engine; `@main AmgiMacApp.swift` bootstraps the collection at the iOS
-  profile path. Sandboxed (network client, user-selected files). Build it with
-  its own `AmgiMac` scheme.
+- **AmgiMac** (macOS 15+, Apple Silicon only) — ships as **Kanki.app**
+  (`PRODUCT_NAME`; the bundle id stays `com.amgiapp.AmgiMac`, so the sandbox
+  container and keychain items survive the rename). Links `MacFeature` plus
+  the engine; `@main AmgiMacApp.swift` bootstraps the collection at the iOS
+  profile path and declares the main window, the Statistics window and
+  Settings. Its icon is `Resources/MacAssets.xcassets`; it declares the
+  `com.amgiapp.anki-package` (`.apkg`) document type so Finder can open decks
+  with it. Sandboxed (network client, user-selected files). Build it with its
+  own `AmgiMac` scheme.
 
 `Sources/Watch`, `Sources/Widgets` and `Sources/Mac` are excluded from the app's
 source glob, so the iOS target proper is those two root files.

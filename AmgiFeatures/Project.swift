@@ -312,12 +312,15 @@ let project = AmgiModule.project(
             dependencies: [
                 .target(name: "AppCore"),
                 .target(name: "ReviewCore"),
+                .target(name: "StatsFeature"),
                 .project(target: "AnkiKit", path: .relativeToRoot(".")),
                 .project(target: "AnkiBackend", path: .relativeToRoot(".")),
                 .project(target: "AnkiClients", path: .relativeToRoot(".")),
+                .project(target: "AnkiServices", path: .relativeToRoot(".")),
                 .project(target: "AnkiSync", path: .relativeToRoot(".")),
                 .project(target: "AmgiCardWeb", path: .relativeToRoot(".")),
                 .project(target: "Theme", path: .relativeToRoot("AmgiUI")),
+                .project(target: "UI", path: .relativeToRoot("AmgiUI")),
                 .external(name: "Dependencies"),
             ],
             macOSOnly: true

@@ -20,6 +20,7 @@ enum MacCardDocument {
         css: String,
         ordinal: UInt32,
         isDarkMode: Bool,
+        autoplay: Bool,
         skippingAutoplayOf skipped: [String]
     ) -> String {
         let body = CardHTMLRewriter.rewrite(cardHTML)
@@ -62,23 +63,28 @@ enum MacCardDocument {
           if (el) { el.play(); }
           return false;
         }
-        // Plays this side's sounds in order, skipping the ones the question
-        // side already played (an answer template usually embeds {{FrontSide}}).
-        (function () {
-          const skipped = new Set(\(skippedJSON));
+        // Plays sounds in order. Autoplay skips the ones the question side
+        // already played (an answer template usually embeds {{FrontSide}});
+        // replay (the R key, via amgiReplay) plays every sound on the side.
+        let amgiQueueGeneration = 0;
+        function amgiPlayQueue(skipped) {
+          amgiStopAll();
+          const generation = ++amgiQueueGeneration;
           const queue = Array.from(document.querySelectorAll("audio")).filter(a => {
             const name = decodeURIComponent((a.getAttribute("src") || "").split("/").pop());
             return !skipped.has(name);
           });
           let i = 0;
           function next() {
-            if (i >= queue.length) { return; }
+            if (generation !== amgiQueueGeneration || i >= queue.length) { return; }
             const el = queue[i++];
             el.addEventListener("ended", next, { once: true });
             el.play().catch(next);
           }
           next();
-        })();
+        }
+        function amgiReplay() { amgiPlayQueue(new Set()); }
+        if (\(autoplay ? "true" : "false")) { amgiPlayQueue(new Set(\(skippedJSON))); }
         // mathjax.js sets startup.typeset = false; typeset once startup settles.
         window.addEventListener("load", () => {
           if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
