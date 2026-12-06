@@ -161,9 +161,9 @@ private struct NumberRow: View {
     let title: LocalizedStringKey
     @Binding var value: Int
     let range: ClosedRange<Int>
-    var unit: String?
+    var unit: LocalizedStringKey?
 
-    init(_ title: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>, unit: String? = nil) {
+    init(_ title: LocalizedStringKey, value: Binding<Int>, range: ClosedRange<Int>, unit: LocalizedStringKey? = nil) {
         self.title = title
         _value = value
         self.range = range
@@ -317,7 +317,7 @@ final class MacDeckOptionsModel {
             return true
         } catch {
             logger.error("Deck options save failed: \(error)")
-            saveError = "Couldn't save: \(error.localizedDescription)"
+            saveError = String(localized: "Couldn't save: \(error.localizedDescription)")
             return false
         }
     }

@@ -347,7 +347,7 @@ private struct HeatmapCell: View {
         VStack(spacing: 4) {
             Text(Self.dateFormatter.string(from: day.date))
                 .amgiFont(.captionBold)
-            Text(day.count == 0 ? "No reviews" : "\(day.count) review\(day.count == 1 ? "" : "s")")
+            Text(day.count == 0 ? "No reviews" : "\(day.count) reviews")
                 .amgiFont(.caption)
         }
         .padding(10)

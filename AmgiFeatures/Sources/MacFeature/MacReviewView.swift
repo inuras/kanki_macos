@@ -32,6 +32,8 @@ struct MacReviewView: View {
     @FocusState private var isTypingAnswer: Bool
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
+    /// Resolves the palette's colors for the card page.
+    @Environment(\.self) private var environment
 
     init(deck: DeckInfo, onExit: @escaping () -> Void) {
         self.deck = deck
@@ -113,6 +115,10 @@ struct MacReviewView: View {
             css: session.cardCSS,
             ordinal: session.currentCardOrdinal,
             isDarkMode: colorScheme == .dark,
+            colors: MacCardDocument.CardColors(
+                background: palette.background.resolve(in: environment),
+                text: palette.textPrimary.resolve(in: environment)
+            ),
             autoplay: autoplayAudio
         )
     }
@@ -271,6 +277,7 @@ private final class CardDocumentCache {
         let css: String
         let ordinal: UInt32
         let isDarkMode: Bool
+        let colors: MacCardDocument.CardColors
         let autoplay: Bool
     }
 
@@ -283,6 +290,7 @@ private final class CardDocumentCache {
         css: String,
         ordinal: UInt32,
         isDarkMode: Bool,
+        colors: MacCardDocument.CardColors,
         autoplay: Bool
     ) -> String {
         let key = Key(
@@ -291,6 +299,7 @@ private final class CardDocumentCache {
             css: css,
             ordinal: ordinal,
             isDarkMode: isDarkMode,
+            colors: colors,
             autoplay: autoplay
         )
         guard key != self.key else { return cached }
@@ -300,6 +309,7 @@ private final class CardDocumentCache {
             css: css,
             ordinal: ordinal,
             isDarkMode: isDarkMode,
+            colors: colors,
             autoplay: autoplay,
             skippingAutoplayOf: questionHTML.map(CardText.soundFilenames(in:)) ?? []
         )

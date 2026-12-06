@@ -99,15 +99,15 @@ struct MacDeckNameSheet: View {
 
     private var title: String {
         switch mode {
-        case .create: "New Deck"
-        case .rename(let node): "Rename or Move “\(node.name)”"
+        case .create: String(localized: "New Deck")
+        case .rename(let node): String(localized: "Rename or Move “\(node.name)”")
         }
     }
 
     private var submitTitle: String {
         switch mode {
-        case .create: "Create"
-        case .rename: "Save"
+        case .create: String(localized: "Create")
+        case .rename: String(localized: "Save")
         }
     }
 

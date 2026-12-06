@@ -56,7 +56,7 @@ struct MacDeckOverview: View {
                 .font(.largeTitle.weight(.semibold))
                 .multilineTextAlignment(.center)
             if node.hasChildren {
-                Text("Counts include \(node.children.count == 1 ? "its subdeck" : "its \(node.children.count) subdecks").")
+                Text("Counts include its \(node.children.count) subdecks.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

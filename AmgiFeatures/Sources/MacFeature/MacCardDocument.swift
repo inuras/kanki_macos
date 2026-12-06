@@ -6,6 +6,7 @@
 import AmgiCardWeb
 import AnkiKit
 import Foundation
+import SwiftUI
 
 /// Builds the self-contained HTML page the Mac card web view loads for one
 /// side of a card.
@@ -20,14 +21,13 @@ enum MacCardDocument {
         css: String,
         ordinal: UInt32,
         isDarkMode: Bool,
+        colors: CardColors,
         autoplay: Bool,
         skippingAutoplayOf skipped: [String]
     ) -> String {
         let body = CardHTMLRewriter.rewrite(cardHTML)
         let nightClass = isDarkMode ? "night_mode nightMode" : ""
         let colorScheme = isDarkMode ? "dark" : "light"
-        let textColor = isDarkMode ? "#f5f5f5" : "#1a1a1a"
-        let background = isDarkMode ? "#1e1e1e" : "#ffffff"
         let skippedJSON = (try? JSONEncoder().encode(skipped)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
         let mathJaxScripts = containsMath(cardHTML) ? """
         <script src="\(CardAssetPath.mathJaxConfigScriptURLString)"></script>
@@ -43,7 +43,7 @@ enum MacCardDocument {
         <style>
         :root { color-scheme: \(colorScheme); }
         html, body { margin: 0; padding: 0; }
-        body { color: \(textColor); background: \(background); padding: 24px; \
+        body { color: \(colors.text); background: \(colors.background); padding: 24px; \
         font-family: -apple-system, "Helvetica Neue", sans-serif; font-size: 20px; }
         img { max-width: 100%; height: auto; }
         hr#answer { opacity: 0.3; }
@@ -98,6 +98,22 @@ enum MacCardDocument {
         </body>
         </html>
         """
+    }
+
+    /// The theme's colors as CSS, for the page under the card's own styles.
+    struct CardColors: Equatable {
+        let background: String
+        let text: String
+
+        init(background: Color.Resolved, text: Color.Resolved) {
+            self.background = Self.css(background)
+            self.text = Self.css(text)
+        }
+
+        private static func css(_ color: Color.Resolved) -> String {
+            func channel(_ value: Float) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
+            return "rgba(\(channel(color.red)), \(channel(color.green)), \(channel(color.blue)), \(color.opacity))"
+        }
     }
 
     /// MathJax is 1.3 MB of script, and the page is rebuilt on every flip, so

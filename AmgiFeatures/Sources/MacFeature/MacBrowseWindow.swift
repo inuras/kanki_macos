@@ -283,8 +283,8 @@ final class MacBrowseModel {
     }
 
     var subtitle: String {
-        if isSearching && notes.isEmpty { return "Searching…" }
-        return notes.count == 1 ? "1 note" : "\(notes.count) notes"
+        if isSearching && notes.isEmpty { return String(localized: "Searching…") }
+        return String(localized: "\(notes.count) notes")
     }
 
     /// Shows the deck a window asked for. Each request applies once, so
@@ -364,8 +364,8 @@ final class MacBrowseModel {
         notes.removeAll { deleted.contains($0.id) }
         if !failedIDs.isEmpty {
             deletionError = failedIDs.count == ids.count
-                ? "None of the notes could be deleted."
-                : "\(failedIDs.count) of \(ids.count) notes couldn't be deleted."
+                ? String(localized: "None of the notes could be deleted.")
+                : String(localized: "\(failedIDs.count) of \(ids.count) notes couldn't be deleted.")
         }
         MacCoordinator.shared.collectionDidChange(by: self)
     }

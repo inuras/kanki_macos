@@ -117,7 +117,7 @@ struct MacNoteEditor: View {
             let decks = model.deckIDs.compactMap { deckNames[$0] }.map(DeckPath.display)
             if !decks.isEmpty {
                 Label {
-                    Text("\(model.cardCount == 1 ? "1 card" : "\(model.cardCount) cards") in \(decks.joined(separator: ", "))")
+                    Text("\(model.cardCount) cards in \(decks.formatted(.list(type: .and)))")
                 } icon: {
                     Image(systemName: "rectangle.stack")
                 }
@@ -182,7 +182,7 @@ final class MacNoteEditorModel {
     func load() async {
         do {
             guard let note = try await noteClient.fetch(noteID) else {
-                loadError = "This note no longer exists."
+                loadError = String(localized: "This note no longer exists.")
                 return
             }
             let service = notetypesService
@@ -247,7 +247,7 @@ final class MacNoteEditorModel {
             return true
         } catch {
             logger.error("Note save failed: \(error)")
-            saveError = "Couldn't save: \(error.localizedDescription)"
+            saveError = String(localized: "Couldn't save: \(error.localizedDescription)")
             return false
         }
     }

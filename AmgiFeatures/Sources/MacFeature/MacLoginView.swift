@@ -92,14 +92,14 @@ struct MacLoginView: View {
             errorMessage = error.localizedDescription
         } catch let error as SyncError where error == .authFailed {
             errorMessage = trimmed.isEmpty
-                ? "AnkiWeb didn't accept that email and password."
-                : "The server didn't accept that username and password."
+                ? String(localized: "AnkiWeb didn't accept that email and password.")
+                : String(localized: "The server didn't accept that username and password.")
         } catch let error as KeychainError {
             logger.error("Login failed saving credentials: \(error)")
-            errorMessage = "Signed in, but Kanki couldn't save the login: \(error)"
+            errorMessage = String(localized: "Signed in, but Kanki couldn't save the login: \(error)")
         } catch {
             logger.error("Login failed: \(error)")
-            errorMessage = "Couldn't reach the server: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't reach the server: \(error.localizedDescription)")
         }
     }
 }

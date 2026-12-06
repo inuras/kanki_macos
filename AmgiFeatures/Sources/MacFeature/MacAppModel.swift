@@ -141,7 +141,7 @@ final class MacAppModel {
             MacCoordinator.shared.collectionDidChange(by: self)
         } catch {
             logger.error("Deck delete failed: \(error)")
-            importResult = ImportResult(title: "Couldn't Delete Deck", message: error.localizedDescription)
+            importResult = ImportResult(title: String(localized: "Couldn't Delete Deck"), message: error.localizedDescription)
         }
     }
 
@@ -163,8 +163,8 @@ final class MacAppModel {
         let collections = urls.filter { $0.pathExtension.lowercased() == "colpkg" }
         guard !decks.isEmpty || !collections.isEmpty else {
             importResult = ImportResult(
-                title: "Nothing to Import",
-                message: "Kanki imports Anki deck packages (.apkg) and collection packages (.colpkg)."
+                title: String(localized: "Nothing to Import"),
+                message: String(localized: "Kanki imports Anki deck packages (.apkg) and collection packages (.colpkg).")
             )
             return
         }
@@ -178,7 +178,7 @@ final class MacAppModel {
                     localCopy: try Self.copyOutOfScope(collection)
                 )
             } catch {
-                importResult = ImportResult(title: "Couldn't Read File", message: error.localizedDescription)
+                importResult = ImportResult(title: String(localized: "Couldn't Read File"), message: error.localizedDescription)
             }
         }
         guard !decks.isEmpty else { return }
@@ -198,7 +198,7 @@ final class MacAppModel {
         await loadDecks()
         MacCoordinator.shared.collectionDidChange(by: self)
         importResult = ImportResult(
-            title: failures.isEmpty ? "Import Complete" : "Import Finished with Errors",
+            title: failures.isEmpty ? String(localized: "Import Complete") : String(localized: "Import Finished with Errors"),
             message: (summaries + failures).joined(separator: "\n")
         )
     }
@@ -220,13 +220,13 @@ final class MacAppModel {
             await loadDecks()
             MacCoordinator.shared.collectionDidChange(by: self)
             importResult = ImportResult(
-                title: "Collection Replaced",
-                message: "\(pending.displayName) is now your collection. The previous one was saved to:\n\(backupPath)"
+                title: String(localized: "Collection Replaced"),
+                message: String(localized: "\(pending.displayName) is now your collection. The previous one was saved to:\n\(backupPath)")
             )
         } catch {
             logger.error("Collection import failed: \(error)")
             await loadDecks()
-            importResult = ImportResult(title: "Collection Import Failed", message: error.localizedDescription)
+            importResult = ImportResult(title: String(localized: "Collection Import Failed"), message: error.localizedDescription)
         }
     }
 
@@ -266,7 +266,7 @@ final class MacAppModel {
         }
         guard !isSyncing else { return }
         isSyncing = true
-        syncStatus = "Syncing…"
+        syncStatus = String(localized: "Syncing…")
         defer { isSyncing = false }
         do {
             let summary = try await syncClient.sync()
@@ -280,28 +280,28 @@ final class MacAppModel {
             syncStatus = nil
             fullSyncPrompt = .serverEmpty
         } catch let error as SyncError where error == .authFailed {
-            syncStatus = "Authentication failed. Sign in again."
+            syncStatus = String(localized: "Authentication failed. Sign in again.")
             isLoggedIn = false
             isPresentingLogin = true
         } catch {
             logger.error("Sync failed: \(error)")
-            syncStatus = "Sync failed: \(error.localizedDescription)"
+            syncStatus = String(localized: "Sync failed: \(error.localizedDescription)")
         }
     }
 
     func fullSync(_ direction: SyncDirection) async {
         fullSyncPrompt = nil
         isSyncing = true
-        syncStatus = direction == .upload ? "Uploading collection…" : "Downloading collection…"
+        syncStatus = direction == .upload ? String(localized: "Uploading collection…") : String(localized: "Downloading collection…")
         defer { isSyncing = false }
         do {
             try await syncClient.fullSync(direction)
-            syncStatus = "Sync complete"
+            syncStatus = String(localized: "Sync complete")
             await loadDecks()
             MacCoordinator.shared.collectionDidChange(by: self)
         } catch {
             logger.error("Full sync failed: \(error)")
-            syncStatus = "Sync failed: \(error.localizedDescription)"
+            syncStatus = String(localized: "Sync failed: \(error.localizedDescription)")
         }
     }
 
@@ -326,7 +326,7 @@ final class MacAppModel {
     private static func describe(_ summary: SyncSummary) -> String {
         let pulled = summary.cardsPulled + summary.notesPulled
         let pushed = summary.cardsPushed + summary.notesPushed
-        if pulled == 0 && pushed == 0 { return "Up to date" }
-        return "Synced · \(pulled) received, \(pushed) sent"
+        if pulled == 0 && pushed == 0 { return String(localized: "Up to date") }
+        return String(localized: "Synced · \(pulled) received, \(pushed) sent")
     }
 }

@@ -159,6 +159,10 @@ let project = Project(
             resources: [
                 "Resources/MacAssets.xcassets",
                 "Resources/Mac/Credits.rtf",
+                // The interface's translations. SwiftUI looks strings up in
+                // the app bundle, so this one catalog also covers MacFeature
+                // and the statistics charts.
+                "Resources/Mac/Localizable.xcstrings",
                 .folderReference(path: "Resources/mathjax"),
             ],
             entitlements: .file(path: "AmgiMac.entitlements"),

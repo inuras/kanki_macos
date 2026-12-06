@@ -203,7 +203,7 @@ final class MacAddCardsModel {
             notetypes = pairs.map { NotetypeNameId(id: $0.id, name: $0.name) }
         } catch {
             logger.error("Note types load failed: \(error)")
-            errorMessage = "Couldn't load note types: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't load note types: \(error.localizedDescription)")
             return
         }
         let lastNotetype = NotetypeID(Int64(defaults.integer(forKey: Self.lastNotetypeKey)))
@@ -241,7 +241,7 @@ final class MacAddCardsModel {
             UserDefaults.standard.set(Int(id.rawValue), forKey: Self.lastNotetypeKey)
         } catch {
             logger.error("Fields load failed: \(error)")
-            errorMessage = "Couldn't load the note type: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't load the note type: \(error.localizedDescription)")
         }
     }
 
@@ -253,7 +253,7 @@ final class MacAddCardsModel {
         guard let first = fieldValues.first,
               !first.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else {
-            errorMessage = "The first field is empty."
+            errorMessage = String(localized: "The first field is empty.")
             return false
         }
         isSaving = true
@@ -271,13 +271,15 @@ final class MacAddCardsModel {
             }
         } catch {
             logger.error("Add note failed: \(error)")
-            errorMessage = "Couldn't add the note: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't add the note: \(error.localizedDescription)")
             return false
         }
         addedCount += 1
         UserDefaults.standard.set(Int(deckID.rawValue), forKey: Self.lastDeckKey)
-        let deck = deckItems.first { $0.id == deckID }?.display ?? "the deck"
-        status = addedCount == 1 ? "Added to \(deck)." : "Added to \(deck). \(addedCount) notes added."
+        let deck = deckItems.first { $0.id == deckID }?.display ?? ""
+        status = addedCount == 1
+            ? String(localized: "Added to \(deck).")
+            : String(localized: "Added to \(deck). \(addedCount) notes added.")
         fieldValues = fieldValues.map { _ in "" }
         MacCoordinator.shared.collectionDidChange(by: self)
         return true

@@ -50,6 +50,40 @@ an open-source iOS Anki client, and shares its engine and modules.
   answer buttons, scheduling (next day starts at, learn-ahead limit,
   timebox, remaining count), sync account, and a database check.
 - **Offline-first**: study without a connection and sync later.
+- **In your language**: English, French, German and Spanish, following macOS
+  or chosen in Settings ▸ General. Anki's own texts (intervals, statistics)
+  follow the same language.
+- **Build cards with an AI**: turn on Settings ▸ AI and an MCP client such as
+  Claude Code can create decks and add, search and edit notes. See below.
+
+## Connecting an AI assistant (MCP)
+
+Kanki has a built-in [MCP](https://modelcontextprotocol.io) server. It is off
+by default, listens on `127.0.0.1` only, and every request needs the token
+shown in Settings ▸ AI. Kanki must be open while the assistant works.
+
+1. Open Settings ▸ AI and turn on **Allow AI assistants to add cards**.
+2. Press **Copy Command** and run it in Terminal. It looks like:
+
+   ```sh
+   claude mcp add --transport http kanki http://127.0.0.1:47821/mcp \
+     --header "Authorization: Bearer <token>"
+   ```
+
+3. Ask, for example: *"Make a Japanese::Verbs deck with 20 Basic cards for
+   common N5 verbs."*
+
+| Tool | What it does |
+| --- | --- |
+| `list_decks` | Every deck with its full `Parent::Child` name and today's counts |
+| `create_deck` | Creates a deck or subdeck (missing parents too) |
+| `list_note_types` | Note types and their fields |
+| `add_notes` | Adds up to 500 notes to a deck in one call |
+| `search_notes` | Searches with Anki's syntax, such as `deck:Japanese tag:verb` |
+| `update_note` | Changes some fields or the tags of a note |
+
+Other MCP clients connect over Streamable HTTP to the same address, with an
+`Authorization: Bearer <token>` header.
 
 ## Keyboard shortcuts
 

@@ -28,6 +28,9 @@ struct AmgiMacApp: App {
             failure = error.localizedDescription
         }
         startupError = failure
+        // The AI connection needs the open collection; it stays off unless
+        // the user turned it on in Settings ▸ AI.
+        if failure == nil { KankiMCPServer.shared.applySettings() }
     }
 
     var body: some Scene {
@@ -84,7 +87,10 @@ struct AmgiMacApp: App {
     /// so profile scoping and the keychain identity line up across platforms.
     private static func setUpBackend() throws {
         try prepareDependencies {
-            let backend = try AnkiBackend(preferredLangs: ["en"])
+            // Anki's own texts (intervals, statistics, engine errors) follow
+            // the language the interface is shown in, so the two never mix.
+            let interface = Bundle.main.preferredLocalizations.first ?? "en"
+            let backend = try AnkiBackend(preferredLangs: [interface, "en"])
             let ankiDir = AccountStore.profileDirectory(for: AccountStore.shared.current.id)
             try FileManager.default.createDirectory(at: ankiDir, withIntermediateDirectories: true)
             let mediaPath = ankiDir.appendingPathComponent("media").path

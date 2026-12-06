@@ -5,6 +5,7 @@
 
 import AnkiKit
 public import SwiftUI
+import Theme
 import UniformTypeIdentifiers
 
 /// The main window: deck tree in the sidebar, the selected deck's overview or
@@ -13,6 +14,7 @@ public struct MacRootView: View {
     @State private var model = MacAppModel()
     @State private var isDropTargeted = false
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.palette) private var palette
     private let coordinator = MacCoordinator.shared
 
     public init() {}
@@ -23,6 +25,8 @@ public struct MacRootView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 280, max: 420)
         } detail: {
             detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(palette.background)
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -226,15 +230,16 @@ public struct MacRootView: View {
 
     private var deletionTitle: String {
         guard let node = model.deckPendingDeletion else { return "" }
-        return "Delete “\(DeckPath.display(node.fullName))”?"
+        return String(localized: "Delete “\(DeckPath.display(node.fullName))”?")
     }
 
     private func deletionMessage(for node: DeckTreeNode) -> String {
-        let subdecks = node.children.isEmpty ? "" : " and its subdecks"
-        return "The deck\(subdecks) and all of their cards are deleted."
+        node.children.isEmpty
+            ? String(localized: "The deck and all of its cards are deleted.")
+            : String(localized: "The deck, its subdecks and all of their cards are deleted.")
     }
 
     private var fullSyncTitle: String {
-        model.fullSyncPrompt == .serverEmpty ? "Upload Collection?" : "Full Sync Required"
+        model.fullSyncPrompt == .serverEmpty ? String(localized: "Upload Collection?") : String(localized: "Full Sync Required")
     }
 }

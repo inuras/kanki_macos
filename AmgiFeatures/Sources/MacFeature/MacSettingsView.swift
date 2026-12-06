@@ -24,6 +24,7 @@ public struct MacSettingsView: View {
             Tab("Scheduling", systemImage: "calendar") { SchedulingSettings() }
             Tab("Sync", systemImage: "arrow.triangle.2.circlepath") { SyncSettings() }
             Tab("Collection", systemImage: "externaldrive") { CollectionSettings() }
+            Tab("AI", systemImage: "sparkles") { AISettings() }
         }
         .frame(width: 480)
         .scenePadding()
@@ -47,11 +48,55 @@ private struct GeneralSettings: View {
 
             Picker("Theme", selection: $theme.themeID) {
                 ForEach(themes, id: \.id) { palette in
-                    Text(palette.displayName).tag(ThemeID(rawValue: palette.id))
+                    Text(LocalizedStringKey(palette.displayName)).tag(ThemeID(rawValue: palette.id))
+                }
+            }
+
+            LanguagePicker()
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// Kanki's interface language. macOS applies an app's language at launch,
+/// from the same per-app setting as System Settings ▸ General ▸ Language &
+/// Region ▸ Applications, so a change asks for a relaunch.
+private struct LanguagePicker: View {
+    /// The language codes the app ships, with "" for the system's choice.
+    private static let choices: [String] = [""] + Bundle.main.localizations
+        .filter { $0 != "Base" }
+        .sorted { name(of: $0).localizedStandardCompare(name(of: $1)) == .orderedAscending }
+
+    @State private var selection = MacLanguage.override ?? ""
+    private let launchSelection = MacLanguage.override ?? ""
+
+    var body: some View {
+        Picker("Language", selection: $selection) {
+            ForEach(Self.choices, id: \.self) { code in
+                if code.isEmpty {
+                    Text("System")
+                } else {
+                    Text(verbatim: Self.name(of: code))
                 }
             }
         }
-        .formStyle(.grouped)
+        .onChange(of: selection) { _, code in
+            MacLanguage.override = code.isEmpty ? nil : code
+        }
+
+        if selection != launchSelection {
+            LabeledContent {
+                Button("Relaunch Now", action: MacLanguage.relaunch)
+            } label: {
+                Text("Kanki uses the new language after it relaunches.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Each language in its own words: "Français", "Deutsch".
+    private static func name(of code: String) -> String {
+        Locale(identifier: code).localizedString(forIdentifier: code)?.localizedCapitalized ?? code
     }
 }
 
@@ -160,7 +205,7 @@ private struct SchedulingSettings: View {
         do {
             preferences = try await backendOffload { try service.getPreferences() }
         } catch {
-            errorMessage = "Couldn't load preferences: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't load preferences: \(error.localizedDescription)")
         }
     }
 
@@ -171,7 +216,7 @@ private struct SchedulingSettings: View {
             errorMessage = nil
             MacCoordinator.shared.collectionDidChange()
         } catch {
-            errorMessage = "Couldn't save preferences: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't save preferences: \(error.localizedDescription)")
         }
     }
 }
@@ -260,9 +305,82 @@ private struct CollectionSettings: View {
         let service = collectionService
         do {
             let problems = try await backendOffload { try service.checkDatabase() }
-            checkResult = problems.isEmpty ? "No problems found." : problems.joined(separator: "\n")
+            checkResult = problems.isEmpty ? String(localized: "No problems found.") : problems.joined(separator: "\n")
         } catch {
-            checkResult = "Check failed: \(error.localizedDescription)"
+            checkResult = String(localized: "Check failed: \(error.localizedDescription)")
+        }
+    }
+}
+
+// MARK: - AI
+
+/// Turns on Kanki's MCP server and shows how to connect an assistant to it.
+private struct AISettings: View {
+    @Bindable private var server = KankiMCPServer.shared
+    @State private var showsToken = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Allow AI assistants to add cards", isOn: $server.isEnabled)
+                LabeledContent("Status") { statusLabel }
+            } footer: {
+                Text("Kanki runs an MCP server on this Mac only. An assistant such as Claude can then list your decks, create decks and add, search and edit notes while Kanki is open.")
+            }
+
+            if server.isEnabled {
+                Section("Connection") {
+                    LabeledContent("Address") {
+                        Text(server.endpoint).textSelection(.enabled).monospaced()
+                    }
+                    TextField("Port", value: $server.port, format: .number.grouping(.never))
+                    LabeledContent("Token") {
+                        HStack {
+                            Text(showsToken ? server.token : String(repeating: "•", count: 16))
+                                .textSelection(.enabled)
+                                .monospaced()
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Button(showsToken ? "Hide" : "Show") { showsToken.toggle() }
+                        }
+                    }
+                    Button("New Token", role: .destructive) { server.regenerateToken() }
+                        .help("Assistants set up with the old token stop working.")
+                }
+
+                Section {
+                    Text(claudeCommand)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                    Button("Copy Command", systemImage: "doc.on.doc") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(claudeCommand, forType: .string)
+                    }
+                } header: {
+                    Text("Connect Claude Code")
+                } footer: {
+                    Text("Run this in Terminal. Other MCP clients need the address above and an Authorization header with \"Bearer\" followed by the token.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var claudeCommand: String {
+        "claude mcp add --transport http kanki \(server.endpoint) --header \"Authorization: Bearer \(server.token)\""
+    }
+
+    @ViewBuilder
+    private var statusLabel: some View {
+        switch server.status {
+        case .stopped:
+            Label("Off", systemImage: "circle").foregroundStyle(.secondary)
+        case .starting:
+            Label("Starting…", systemImage: "circle.dotted").foregroundStyle(.secondary)
+        case .running:
+            Label("Running", systemImage: "circle.fill").foregroundStyle(.green)
+        case .failed(let message):
+            Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
         }
     }
 }
