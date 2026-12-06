@@ -7,6 +7,7 @@
 
 import AnkiBackend
 import AnkiKit
+import AnkiProtoBridge
 import AnkiServices
 public import Dependencies
 import DependenciesMacros
@@ -17,6 +18,7 @@ private let logger = Logger(label: "com.ankiapp.deck.client")
 extension DeckClient: DependencyKey {
     public static let liveValue: Self = {
         @Dependency(\.decksService) var decks
+        @Dependency(\.ankiBackend) var backend
 
         return Self(
             fetchAll: {
@@ -108,6 +110,24 @@ extension DeckClient: DependencyKey {
                     try decks.deleteDeckPreset(deckId, removingConfigId, fallbackConfig, applyToChildren)
                     logger.info("Deleted preset \(removingConfigId), deck=\(deckId) fell back to \(fallbackConfig.id)")
                 }
+            },
+            unbury: { deckId in
+                try await backend.invoke(.unburyDeck(deckId: deckId))
+            },
+            customStudyDefaults: { deckId in
+                try await backend.invoke(.customStudyDefaults(deckId: deckId))
+            },
+            customStudy: { deckId, option in
+                try await backend.invoke(.customStudy(deckId: deckId, option: option))
+                guard option.createsFilteredDeck else { return deckId }
+                // The engine leaves the new filtered deck as the current one.
+                return try await backendOffload { try decks.getCurrentDeck().id }
+            },
+            filteredDeck: { deckId in
+                try await backend.invoke(.filteredDeck(deckId: deckId ?? DeckID(0)))
+            },
+            saveFilteredDeck: { spec in
+                try await backend.invoke(.saveFilteredDeck(spec))
             }
         )
     }()

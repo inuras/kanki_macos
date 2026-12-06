@@ -40,6 +40,16 @@ public struct DeckClient: Sendable {
     public var selectDeckPreset: @Sendable (_ deckId: DeckID, _ config: DeckConfig, _ applyToChildren: Bool) async throws -> Void
     public var createDeckPreset: @Sendable (_ deckId: DeckID, _ baseConfig: DeckConfig, _ name: String, _ applyToChildren: Bool) async throws -> Void
     public var deleteDeckPreset: @Sendable (_ deckId: DeckID, _ removingConfigId: DeckConfigID, _ fallbackConfig: DeckConfig, _ applyToChildren: Bool) async throws -> Void
+    /// Brings back the cards buried in a deck and its subdecks.
+    public var unbury: @Sendable (_ deckId: DeckID) async throws -> Void
+    public var customStudyDefaults: @Sendable (_ deckId: DeckID) async throws -> CustomStudyDefaults
+    /// Runs a Custom Study option and returns the deck to study: the
+    /// "Custom Study Session" filtered deck when the option builds one.
+    public var customStudy: @Sendable (_ deckId: DeckID, _ option: CustomStudyOption) async throws -> DeckID
+    /// A filtered deck's settings; `nil` gives the defaults for a new one.
+    public var filteredDeck: @Sendable (_ deckId: DeckID?) async throws -> FilteredDeckSpec
+    /// Creates or updates a filtered deck, fills it, and returns its id.
+    public var saveFilteredDeck: @Sendable (_ spec: FilteredDeckSpec) async throws -> DeckID
 }
 
 extension DeckClient: TestDependencyKey {

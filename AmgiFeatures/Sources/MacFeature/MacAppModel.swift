@@ -61,12 +61,24 @@ final class MacAppModel {
         case newDeck(parent: String?)
         case rename(DeckTreeNode)
         case options(DeckTreeNode)
+        case customStudy(DeckTreeNode)
+        /// A new filtered deck (nil) or an existing one to edit.
+        case filteredDeck(DeckID?)
+        /// One deck as .apkg, or the whole collection (nil).
+        case export(DeckID?)
+        case checkMedia
+        case emptyCards
 
         var id: String {
             switch self {
             case .newDeck(let parent): "new-\(parent ?? "")"
             case .rename(let node): "rename-\(node.id.rawValue)"
             case .options(let node): "options-\(node.id.rawValue)"
+            case .customStudy(let node): "custom-\(node.id.rawValue)"
+            case .filteredDeck(let id): "filtered-\(id?.rawValue ?? 0)"
+            case .export(let id): "export-\(id?.rawValue ?? 0)"
+            case .checkMedia: "check-media"
+            case .emptyCards: "empty-cards"
             }
         }
     }
@@ -142,6 +154,39 @@ final class MacAppModel {
         } catch {
             logger.error("Deck delete failed: \(error)")
             importResult = ImportResult(title: String(localized: "Couldn't Delete Deck"), message: error.localizedDescription)
+        }
+    }
+
+    /// Selects a deck a sheet just made (Custom Study, a filtered deck).
+    func showDeck(_ id: DeckID) async {
+        await loadDecks()
+        selectedDeckID = id
+        MacCoordinator.shared.collectionDidChange(by: self)
+    }
+
+    /// Brings back the deck's buried cards.
+    func unbury(_ node: DeckTreeNode) async {
+        await deckOperation(String(localized: "Couldn't Unbury")) { try await self.deckClient.unbury(node.id) }
+    }
+
+    /// Fills a filtered deck again from its searches.
+    func rebuild(_ node: DeckTreeNode) async {
+        await deckOperation(String(localized: "Couldn't Rebuild Deck")) { _ = try await self.deckClient.rebuildFilteredDeck(node.id) }
+    }
+
+    /// Sends a filtered deck's cards back to their home decks.
+    func emptyFiltered(_ node: DeckTreeNode) async {
+        await deckOperation(String(localized: "Couldn't Empty Deck")) { try await self.deckClient.emptyFilteredDeck(node.id) }
+    }
+
+    private func deckOperation(_ failureTitle: String, _ body: @escaping () async throws -> Void) async {
+        do {
+            try await body()
+            await loadDecks()
+            MacCoordinator.shared.collectionDidChange(by: self)
+        } catch {
+            logger.error("\(failureTitle): \(error)")
+            importResult = ImportResult(title: failureTitle, message: error.localizedDescription)
         }
     }
 

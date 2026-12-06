@@ -9,6 +9,7 @@ public import SwiftUI
 /// Menu-bar commands, routed to the key window's `MacAppModel`.
 public struct MacCommands: Commands {
     @FocusedValue(\.macAppModel) private var model
+    @FocusedValue(\.macBrowseModel) private var browse
     @Environment(\.openWindow) private var openWindow
 
     public init() {}
@@ -36,6 +37,13 @@ public struct MacCommands: Commands {
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
             .disabled(model == nil || model?.isImporting == true)
+
+            Button("Export…") {
+                model?.deckSheet = .export(model?.selectedDeckID)
+            }
+            .keyboardShortcut("e", modifiers: [.command, .shift])
+            // Exporting the collection closes and reopens it under a review.
+            .disabled(model == nil || model?.studyingDeck != nil)
         }
         CommandGroup(after: .sidebar) {
             Button("Statistics") {
@@ -43,6 +51,20 @@ public struct MacCommands: Commands {
             }
             .keyboardShortcut("t", modifiers: .command)
             Divider()
+        }
+        // Only while Browse is in front: its ⌘ shortcuts would otherwise
+        // shadow the review's own (⌘1–⌘7, ⌘⇧D, ⌘⌥N).
+        CommandMenu("Notes") {
+            if let browse {
+                MacBrowseActionItems(model: browse, targets: browse.selection, showsShortcuts: true)
+                Divider()
+                Button("Clear Unused Tags") { Task { await browse.clearUnusedTags() } }
+            } else {
+                Button("Open Browse to change notes") {
+                    MacCoordinator.shared.requestBrowse(deckFullName: model?.selectedNode?.fullName)
+                    openWindow(id: MacWindowID.browse)
+                }
+            }
         }
         CommandMenu("Collection") {
             Button("Browse") {
@@ -55,6 +77,16 @@ public struct MacCommands: Commands {
                 if let node = model?.selectedNode { model?.deckSheet = .options(node) }
             }
             .disabled(model?.selectedNode == nil || model?.selectedNode?.isFiltered == true)
+
+            Button("Custom Study…") {
+                if let node = model?.selectedNode { model?.deckSheet = .customStudy(node) }
+            }
+            .disabled(model?.selectedNode == nil || model?.selectedNode?.isFiltered == true || model?.studyingDeck != nil)
+
+            Button("Create Filtered Deck…") {
+                model?.deckSheet = .filteredDeck(nil)
+            }
+            .disabled(model == nil || model?.studyingDeck != nil)
 
             Divider()
 
@@ -75,6 +107,13 @@ public struct MacCommands: Commands {
             }
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(model?.selectedNode == nil || model?.studyingDeck != nil)
+
+            Divider()
+
+            Button("Check Media…") { model?.deckSheet = .checkMedia }
+                .disabled(model == nil || model?.studyingDeck != nil)
+            Button("Empty Cards…") { model?.deckSheet = .emptyCards }
+                .disabled(model == nil || model?.studyingDeck != nil)
 
             Divider()
 

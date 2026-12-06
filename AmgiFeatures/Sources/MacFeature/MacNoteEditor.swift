@@ -21,6 +21,8 @@ struct MacNoteEditor: View {
     let deckNames: [DeckID: String]
     /// Called after a save, so the browser can refresh the row.
     let onSaved: () -> Void
+    /// Saves pending edits when the editor goes away (the review's sheet).
+    var savesOnClose = false
 
     @State private var model: MacNoteEditorModel
 
@@ -30,9 +32,11 @@ struct MacNoteEditor: View {
         noteID: NoteID,
         deckNames: [DeckID: String],
         changeSource: AnyObject,
+        savesOnClose: Bool = false,
         onSaved: @escaping () -> Void
     ) {
         self.deckNames = deckNames
+        self.savesOnClose = savesOnClose
         self.onSaved = onSaved
         _model = State(initialValue: MacNoteEditorModel(noteID: noteID, changeSource: changeSource))
     }
@@ -54,6 +58,12 @@ struct MacNoteEditor: View {
         }
         .frame(minWidth: 300)
         .task { await model.load() }
+        .onDisappear {
+            guard savesOnClose, model.hasChanges else { return }
+            let model = model
+            let onSaved = onSaved
+            Task { if await model.save() { onSaved() } }
+        }
     }
 
     private var editor: some View {
@@ -65,7 +75,7 @@ struct MacNoteEditor: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(name)
                                 .font(.headline)
-                            FieldEditor(text: $model[fieldAt: index])
+                            FieldEditor(text: $model[fieldAt: index], noteText: { model.allFieldText })
                         }
                     }
                     VStack(alignment: .leading, spacing: 4) {
@@ -174,6 +184,9 @@ final class MacNoteEditorModel {
             justSaved = false
         }
     }
+
+    /// Every field, for numbering clozes across the note.
+    var allFieldText: String { fieldValues.joined(separator: "\n") }
 
     var hasChanges: Bool {
         fieldValues != originalValues || normalizedTags(tags) != normalizedTags(originalTags)

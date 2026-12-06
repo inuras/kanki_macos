@@ -41,7 +41,16 @@ extension DeckClient {
         optimizeFsrsPresets: { _, _ in },
         selectDeckPreset: { _, _, _ in },
         createDeckPreset: { _, _, _, _ in },
-        deleteDeckPreset: { _, _, _, _ in }
+        deleteDeckPreset: { _, _, _, _ in },
+        unbury: { _ in },
+        customStudyDefaults: { _ in
+            CustomStudyDefaults(availableNew: 0, availableReview: 0, extendNew: 0, extendReview: 0, tags: [])
+        },
+        customStudy: { deckId, _ in deckId },
+        filteredDeck: { _ in
+            throw PreviewClientError.notImplementedInPreview("filteredDeck")
+        },
+        saveFilteredDeck: { spec in spec.id }
     )
 }
 

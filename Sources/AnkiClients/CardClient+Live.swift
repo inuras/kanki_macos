@@ -86,6 +86,33 @@ extension CardClient: DependencyKey {
             removeCards: { cardIds in
                 try await backend.invoke(.removeCards(cardIds: cardIds))
                 logger.info("Removed \(cardIds.count) cards")
+            },
+            searchIDs: { query in
+                try await backend.invoke(.searchCardIds(query: query))
+            },
+            suspendCards: { cardIds in
+                try await backend.invoke(.suspendCards(cardIds: cardIds))
+            },
+            buryCards: { cardIds in
+                try await backend.invoke(.buryCards(cardIds: cardIds))
+            },
+            restoreCards: { cardIds in
+                try await backend.invoke(.restoreBuriedAndSuspendedCards(cardIds: cardIds))
+            },
+            flagCards: { cardIds, value in
+                try await backend.invoke(.setFlag(cardIds: cardIds, flag: value))
+            },
+            forgetCards: { cardIds in
+                try await backend.invoke(.scheduleCardsAsNew(cardIds: cardIds, log: true))
+            },
+            setDueDateCards: { cardIds, days in
+                try await backend.invoke(.setDueDate(cardIds: cardIds, days: days))
+            },
+            setDeck: { cardIds, deckId in
+                try await backend.invoke(.setDeck(cardIds: cardIds, deckId: deckId))
+            },
+            info: { cardId in
+                try await backend.invoke(.cardInfo(id: cardId))
             }
         )
     }()

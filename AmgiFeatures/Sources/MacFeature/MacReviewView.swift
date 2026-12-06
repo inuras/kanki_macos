@@ -14,7 +14,9 @@ import Theme
 
 /// Keyboard-first review, with desktop Anki's bindings:
 /// Space/Return shows the answer, then 1–4 rate (Space/Return = Good);
-/// R replays the audio; Z or ⌘Z undoes; Escape leaves.
+/// R replays the audio; Z or ⌘Z undoes; Escape leaves. The card actions use
+/// Anki's keys too: E edits, I shows Card Info, * marks, - and = bury, @ and
+/// ! suspend, ⌘1–⌘7 flag, ⌘⇧D sets the due date, ⌘⌥N forgets, ⌘⌫ deletes.
 struct MacReviewView: View {
     let deck: DeckInfo
     let onExit: () -> Void
@@ -25,6 +27,9 @@ struct MacReviewView: View {
     /// The collection's review preferences (remaining counts, timebox).
     @State private var preferences: CollectionPreferences?
     @State private var timeboxReport: String?
+    @State private var actions = MacStudyCardActions()
+    @State private var sheet: ReviewSheet?
+    @State private var isConfirmingDeletion = false
     @Dependency(\.collectionService) private var collectionService
     @AppStorage(MacPreferences.autoplayAudio, store: AppGroup.defaults) private var autoplayAudio = true
     @AppStorage(ReviewPreferences.Keys.showNextReviewTime, store: AppGroup.defaults) private var showIntervals = true
@@ -38,8 +43,8 @@ struct MacReviewView: View {
     init(deck: DeckInfo, onExit: @escaping () -> Void) {
         self.deck = deck
         self.onExit = onExit
-        // The Mac shows the head card and prefetches the next; it has no card
-        // menu that takes cards out of study, so it gathers 2, not 200.
+        // The Mac shows the head card and prefetches the next; a card action
+        // that takes cards out of study re-gathers, so 2 is enough.
         _session = State(initialValue: ReviewSession(deckId: deck.id, queueFetchLimit: 2))
     }
 
@@ -69,6 +74,12 @@ struct MacReviewView: View {
                     .help("Back to decks (Esc)")
             }
             ToolbarItem {
+                flagMenu
+            }
+            ToolbarItem {
+                moreMenu
+            }
+            ToolbarItem {
                 Button("Replay Audio", systemImage: "speaker.wave.2") { replayRequest += 1 }
                     .help("Replay the card's audio (R)")
             }
@@ -85,6 +96,45 @@ struct MacReviewView: View {
         .onKeyPress(action: handleKey)
         .onAppear { isFocused = true }
         .task { session.start() }
+        .task(id: session.currentCardId) {
+            await actions.load(cardID: session.currentCardId, note: session.currentNote)
+        }
+        .sheet(item: $sheet, onDismiss: { isFocused = true }) { sheet in
+            switch sheet {
+            case .edit(let noteID):
+                ReviewNoteEditorSheet(noteID: noteID) {
+                    Task {
+                        await session.refreshAfterEdit()
+                        await actions.load(cardID: session.currentCardId, note: session.currentNote)
+                    }
+                }
+            case .info(let cardID):
+                MacCardInfoView(cardID: cardID)
+            case .dueDate(let cardID):
+                MacSetDueDateSheet(cardCount: 1) { days in
+                    perform { await actions.setDueDate(cardID, days: days) }
+                }
+            }
+        }
+        .confirmationDialog("Delete this note?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                guard let noteID = session.currentNote?.id else { return }
+                perform { await actions.deleteNote(noteID) }
+            }
+        } message: {
+            Text("All of its cards and their review history are deleted.")
+        }
+        .alert(
+            "Couldn't Change Card",
+            isPresented: Binding(
+                get: { actions.error != nil },
+                set: { if !$0 { actions.error = nil } }
+            )
+        ) {
+            Button("OK") { isFocused = true }
+        } message: {
+            Text(actions.error ?? "")
+        }
         .task {
             let service = collectionService
             preferences = try? await backendOffload { try service.getPreferences() }
@@ -203,6 +253,173 @@ struct MacReviewView: View {
         }
     }
 
+    // MARK: - Card actions
+
+    enum ReviewSheet: Identifiable {
+        case edit(NoteID)
+        case info(CardID)
+        case dueDate(CardID)
+
+        var id: String {
+            switch self {
+            case .edit(let id): "edit-\(id.rawValue)"
+            case .info(let id): "info-\(id.rawValue)"
+            case .dueDate(let id): "due-\(id.rawValue)"
+            }
+        }
+    }
+
+    private var hasCard: Bool {
+        session.currentCardId != nil && !session.isFinished && session.startError == nil
+    }
+
+    private var flagMenu: some View {
+        Menu {
+            ForEach(MacFlag.allCases) { flag in
+                Button {
+                    toggleFlag(flag)
+                } label: {
+                    Label {
+                        Text(flag.title) + Text(verbatim: "  ⌘\(flag.rawValue)")
+                    } icon: {
+                        Image(systemName: actions.flag == flag.rawValue ? "flag.fill" : "flag")
+                    }
+                }
+            }
+            Divider()
+            Button("Remove Flag") {
+                guard let id = session.currentCardId else { return }
+                Task { await actions.clearFlag(cardID: id) }
+            }
+            .disabled(actions.flag == 0)
+        } label: {
+            Label("Flag", systemImage: actions.flag == 0 ? "flag" : "flag.fill")
+                .foregroundStyle(MacFlag(rawValue: actions.flag)?.color ?? .primary)
+        }
+        .disabled(!hasCard)
+        .help("Flag this card (⌘1–⌘7)")
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button(shortcut: "E", "Edit Note", systemImage: "pencil") { edit() }
+            Button(shortcut: "I", "Card Info", systemImage: "info.circle") { showInfo() }
+            Button(shortcut: "*", actions.isMarked ? "Unmark Note" : "Mark Note", systemImage: actions.isMarked ? "star.slash" : "star") {
+                toggleMark()
+            }
+            Divider()
+            Button(shortcut: "-", "Bury Card", systemImage: "eye.slash") { buryCard() }
+            Button(shortcut: "=", "Bury Note", systemImage: "eye.slash.fill") { buryNote() }
+            Button(shortcut: "@", "Suspend Card", systemImage: "pause.circle") { suspendCard() }
+            Button(shortcut: "!", "Suspend Note", systemImage: "pause.circle.fill") { suspendNote() }
+            Divider()
+            Button(shortcut: "⌘⇧D", "Set Due Date…", systemImage: "calendar") { setDueDate() }
+            Button(shortcut: "⌘⌥N", "Forget Card", systemImage: "arrow.counterclockwise") { forget() }
+            Divider()
+            Button(shortcut: "⌘⌫", "Delete Note…", systemImage: "trash", role: .destructive) {
+                isConfirmingDeletion = true
+            }
+        } label: {
+            Label("More", systemImage: actions.isMarked ? "star.fill" : "ellipsis.circle")
+        }
+        .disabled(!hasCard)
+        .help("Edit, bury, suspend or inspect this card")
+    }
+
+    /// Runs an action that may take the card out of study, then moves on.
+    private func perform(_ action: @escaping () async -> Bool) {
+        Task {
+            if await action() { session.requeueAfterCardRemoval() }
+            isFocused = true
+        }
+    }
+
+    private func edit() {
+        guard let id = session.currentNote?.id else { return }
+        sheet = .edit(id)
+    }
+
+    private func showInfo() {
+        guard let id = session.currentCardId else { return }
+        sheet = .info(id)
+    }
+
+    private func setDueDate() {
+        guard let id = session.currentCardId else { return }
+        sheet = .dueDate(id)
+    }
+
+    private func toggleFlag(_ flag: MacFlag) {
+        guard let id = session.currentCardId else { return }
+        Task { await actions.toggleFlag(flag, cardID: id) }
+    }
+
+    private func toggleMark() {
+        guard let id = session.currentNote?.id else { return }
+        Task { await actions.toggleMark(noteID: id) }
+    }
+
+    private func buryCard() {
+        guard let id = session.currentCardId else { return }
+        perform { await actions.buryCard(id) }
+    }
+
+    private func buryNote() {
+        guard let id = session.currentNote?.id else { return }
+        perform { await actions.buryNote(id) }
+    }
+
+    private func suspendCard() {
+        guard let id = session.currentCardId else { return }
+        perform { await actions.suspendCard(id) }
+    }
+
+    private func suspendNote() {
+        guard let id = session.currentNote?.id else { return }
+        perform { await actions.suspendNote(id) }
+    }
+
+    private func forget() {
+        guard let id = session.currentCardId else { return }
+        perform { await actions.forget(id) }
+    }
+
+    /// Desktop Anki's card keys. Returns nil when the key isn't one of them.
+    private func handleCardKey(_ press: KeyPress) -> KeyPress.Result? {
+        guard hasCard, !session.isAdvancing else { return nil }
+        let modifiers = press.modifiers.subtracting(.numericPad)
+        if press.key == .delete, modifiers == .command {
+            isConfirmingDeletion = true
+            return .handled
+        }
+        let character = press.characters.lowercased()
+        if modifiers == .command, let value = UInt32(character), let flag = MacFlag(rawValue: value) {
+            toggleFlag(flag)
+            return .handled
+        }
+        if modifiers == [.command, .shift], press.key.character.lowercased() == "d" || character == "d" {
+            setDueDate()
+            return .handled
+        }
+        if modifiers == [.command, .option], press.key.character.lowercased() == "n" {
+            forget()
+            return .handled
+        }
+        // The rest are plain keys; shifted symbols (*, @, !) come with Shift.
+        guard modifiers.isEmpty || modifiers == .shift else { return nil }
+        switch press.characters {
+        case "e": edit()
+        case "i": showInfo()
+        case "*": toggleMark()
+        case "-": buryCard()
+        case "=": buryNote()
+        case "@": suspendCard()
+        case "!": suspendNote()
+        default: return nil
+        }
+        return .handled
+    }
+
     // MARK: - Timebox
 
     /// Desktop Anki's timebox: every N minutes, how many cards were studied.
@@ -235,6 +452,7 @@ struct MacReviewView: View {
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
         // Let the typed-answer field keep its keystrokes.
         if isTypingAnswer { return .ignored }
+        if let result = handleCardKey(press) { return result }
         switch press.key {
         case .escape:
             onExit()
@@ -254,7 +472,7 @@ struct MacReviewView: View {
             session.undo()
             return .handled
         case "1", "2", "3", "4":
-            guard session.showAnswer,
+            guard session.showAnswer, press.modifiers.subtracting(.numericPad).isEmpty,
                   let value = Int16(press.characters),
                   let rating = Rating(rawValue: value)
             else { return .ignored }
@@ -314,5 +532,51 @@ private final class CardDocumentCache {
             skippingAutoplayOf: questionHTML.map(CardText.soundFilenames(in:)) ?? []
         )
         return cached
+    }
+}
+
+/// The review's Edit Note sheet: the browser's editor, with a Done button.
+private struct ReviewNoteEditorSheet: View {
+    let noteID: NoteID
+    let onSaved: () -> Void
+    @State private var changeSource = ChangeSource()
+    @Environment(\.dismiss) private var dismiss
+
+    /// Stands for this sheet in change notices, so the main window reloads
+    /// its counts but the review refreshes the card itself.
+    private final class ChangeSource {}
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Closing the sheet keeps the edits, as Anki's editor does.
+            MacNoteEditor(noteID: noteID, deckNames: [:], changeSource: changeSource, savesOnClose: true, onSaved: onSaved)
+            Divider()
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(12)
+        }
+        .frame(width: 560, height: 620)
+    }
+}
+
+private extension Button where Label == SwiftUI.Label<Text, Image> {
+    /// A menu item that shows its keyboard key after the title.
+    init(
+        shortcut: String,
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        role: ButtonRole? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.init(role: role, action: action) {
+            SwiftUI.Label {
+                Text(title) + Text(verbatim: "  \(shortcut)")
+            } icon: {
+                Image(systemName: systemImage)
+            }
+        }
     }
 }

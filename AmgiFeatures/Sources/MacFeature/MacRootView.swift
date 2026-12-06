@@ -168,6 +168,19 @@ public struct MacRootView: View {
                 }
             case .options(let node):
                 MacDeckOptionsView(deck: node)
+            case .customStudy(let node):
+                MacCustomStudySheet(node: node) { id in Task { await model.showDeck(id) } }
+            case .filteredDeck(let id):
+                MacFilteredDeckSheet(
+                    deckID: id,
+                    initialSearch: id == nil ? model.selectedNode.map { DeckSearch.term($0.fullName) } : nil
+                ) { id in Task { await model.showDeck(id) } }
+            case .export(let id):
+                MacExportSheet(decks: model.deckPickerItems, deckID: id)
+            case .checkMedia:
+                MacCheckMediaSheet()
+            case .emptyCards:
+                MacEmptyCardsSheet()
             }
         }
         .confirmationDialog(

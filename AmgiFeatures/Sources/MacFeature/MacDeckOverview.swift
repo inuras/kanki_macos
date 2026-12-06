@@ -3,7 +3,9 @@
 //  MacFeature
 //
 
+import AnkiClients
 import AnkiKit
+import Dependencies
 import SwiftUI
 import Theme
 
@@ -14,6 +16,9 @@ struct MacDeckOverview: View {
     let model: MacAppModel
     @Environment(\.palette) private var palette
     @Environment(\.openWindow) private var openWindow
+    /// Cards buried in this deck today, for the Unbury button.
+    @State private var buriedCount = 0
+    @Dependency(\.cardClient) private var cardClient
 
     var body: some View {
         ScrollView {
@@ -32,6 +37,9 @@ struct MacDeckOverview: View {
         }
         .navigationTitle(node.name)
         .navigationSubtitle(ancestorsSubtitle)
+        .task(id: "\(node.id.rawValue)-\(node.counts.total)-\(String(describing: MacCoordinator.shared.lastChange?.id))") {
+            buriedCount = (try? await cardClient.searchIDs("\(DeckSearch.term(node.fullName)) is:buried").count) ?? 0
+        }
     }
 
     // MARK: - Header
@@ -84,8 +92,23 @@ struct MacDeckOverview: View {
             .keyboardShortcut(.defaultAction)
             .help("Return")
         } else {
-            Text("Nothing due in this deck right now.")
-                .foregroundStyle(.secondary)
+            VStack(spacing: 12) {
+                Text("Nothing due in this deck right now.")
+                    .foregroundStyle(.secondary)
+                if !node.isFiltered {
+                    Button("Custom Study…") { model.deckSheet = .customStudy(node) }
+                        .help("Study more new cards, review ahead, or cram by tag")
+                }
+            }
+        }
+        if buriedCount > 0 {
+            Button("Unbury \(buriedCount) cards") {
+                Task {
+                    await model.unbury(node)
+                    buriedCount = 0
+                }
+            }
+            .buttonStyle(.link)
         }
     }
 
@@ -99,12 +122,28 @@ struct MacDeckOverview: View {
                 MacCoordinator.shared.requestBrowse(deckFullName: node.fullName)
                 openWindow(id: MacWindowID.browse)
             }
-            Button("Options", systemImage: "gearshape") {
-                model.deckSheet = .options(node)
-            }
-            .disabled(node.isFiltered)
-            Button("New Subdeck", systemImage: "folder.badge.plus") {
-                model.deckSheet = .newDeck(parent: node.fullName)
+            if node.isFiltered {
+                Button("Rebuild", systemImage: "arrow.clockwise") {
+                    Task { await model.rebuild(node) }
+                }
+                Button("Empty", systemImage: "tray") {
+                    Task { await model.emptyFiltered(node) }
+                }
+                Button("Options", systemImage: "gearshape") {
+                    model.deckSheet = .filteredDeck(node.id)
+                }
+            } else {
+                Button("Options", systemImage: "gearshape") {
+                    model.deckSheet = .options(node)
+                }
+                Menu {
+                    Button("Custom Study…") { model.deckSheet = .customStudy(node) }
+                    Button("New Subdeck…") { model.deckSheet = .newDeck(parent: node.fullName) }
+                    Button("Export…") { model.deckSheet = .export(node.id) }
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle")
+                }
+                .fixedSize()
             }
         }
         .controlSize(.large)

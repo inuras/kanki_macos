@@ -106,8 +106,16 @@ struct MacDeckSidebar: View {
         Divider()
         Button("New Subdeck…") { model.deckSheet = .newDeck(parent: node.fullName) }
         Button("Rename or Move…") { model.deckSheet = .rename(node) }
-        Button("Options…") { model.deckSheet = .options(node) }
-            .disabled(node.isFiltered)
+        if node.isFiltered {
+            Button("Edit Filtered Deck…") { model.deckSheet = .filteredDeck(node.id) }
+            Button("Rebuild") { Task { await model.rebuild(node) } }
+            Button("Empty") { Task { await model.emptyFiltered(node) } }
+        } else {
+            Button("Options…") { model.deckSheet = .options(node) }
+            Button("Custom Study…") { model.deckSheet = .customStudy(node) }
+        }
+        Button("Unbury") { Task { await model.unbury(node) } }
+        Button("Export…") { model.deckSheet = .export(node.id) }
         if DeckPath.parent(node.fullName) != nil {
             Button("Move to Top Level") {
                 Task { try? await model.renameDeck(node.id, to: DeckPath.leaf(node.fullName)) }

@@ -112,6 +112,18 @@ struct MacDeckOptionsView: View {
                                 .frame(width: 40, alignment: .trailing)
                         }
                     }
+                    LabeledContent("Parameters") {
+                        HStack {
+                            if model.isOptimizing {
+                                ProgressView().controlSize(.small)
+                            } else if let status = model.optimizeStatus {
+                                Text(status).foregroundStyle(.secondary)
+                            }
+                            Button("Optimize All Presets") { Task { await model.optimize() } }
+                                .disabled(!model.canSave || model.isOptimizing)
+                                .help("Fits FSRS to your review history. Saves these options first.")
+                        }
+                    }
                 } else {
                     NumberRow("Starting ease", value: $model.startingEasePercent, range: 131...999, unit: "%")
                 }
@@ -240,6 +252,8 @@ final class MacDeckOptionsModel {
 
     private(set) var isLoaded = false
     private(set) var isSaving = false
+    private(set) var isOptimizing = false
+    private(set) var optimizeStatus: String?
     private(set) var loadError: String?
     var saveError: String?
 
@@ -289,6 +303,25 @@ final class MacDeckOptionsModel {
         }
     }
 
+    /// Saves, then has the engine fit FSRS parameters to the review history
+    /// for every preset, as desktop Anki's "Optimize All Presets" does.
+    func optimize() async {
+        guard await save() else { return }
+        guard let config = loaded else { return }
+        isOptimizing = true
+        optimizeStatus = nil
+        defer { isOptimizing = false }
+        do {
+            try await deckClient.optimizeFsrsPresets(deckID, config)
+            await load()
+            optimizeStatus = String(localized: "Optimized")
+            MacCoordinator.shared.collectionDidChange()
+        } catch {
+            logger.error("FSRS optimize failed: \(error)")
+            saveError = String(localized: "Couldn't optimize: \(error.localizedDescription)")
+        }
+    }
+
     func save() async -> Bool {
         guard canSave, var config = loaded, let context,
               let learnSteps, let relearnSteps
@@ -303,6 +336,7 @@ final class MacDeckOptionsModel {
         edited.desiredRetention = Float(desiredRetentionPercent / 100)
         edited.initialEase = Float(startingEasePercent) / 100
         config.config = edited
+        loaded = config
         do {
             try await deckClient.updateDeckConfig(
                 deckID,

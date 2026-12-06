@@ -44,6 +44,7 @@ enum CollectionOpsMethod {
 enum CardsMethod {
     static let getCard: UInt32 = 0
     static let removeCards: UInt32 = 2
+    static let setDeck: UInt32 = 3
     static let setFlag: UInt32 = 4
 }
 
@@ -56,6 +57,8 @@ enum DecksMethod {
     static let getDeckNames: UInt32 = 13
     static let removeDecks: UInt32 = 16
     static let renameDeck: UInt32 = 18
+    static let getOrCreateFilteredDeck: UInt32 = 19
+    static let addOrUpdateFilteredDeck: UInt32 = 20
     static let setCurrentDeck: UInt32 = 22
     static let getCurrentDeck: UInt32 = 23
 }
@@ -67,6 +70,8 @@ enum SchedulerMethod {
     static let getQueuedCards: UInt32 = 3
     static let answerCard: UInt32 = 4
     static let extendLimits: UInt32 = 9
+    static let restoreBuriedAndSuspendedCards: UInt32 = 12
+    static let unburyDeck: UInt32 = 13
     static let buryOrSuspendCards: UInt32 = 14
     static let emptyFilteredDeck: UInt32 = 15
     static let rebuildFilteredDeck: UInt32 = 16
@@ -75,6 +80,10 @@ enum SchedulerMethod {
     static let computeFsrsParams: UInt32 = 30
     static let simulateFsrsReview: UInt32 = 33
     static let simulateFsrsWorkload: UInt32 = 34
+    // BackendSchedulerService's 3 methods come first, so these are the
+    // proto rpc index + 3, like the rest of this enum.
+    static let customStudy: UInt32 = 27
+    static let customStudyDefaults: UInt32 = 28
 }
 
 /// ConfigService (9), in `config.proto` declaration order.

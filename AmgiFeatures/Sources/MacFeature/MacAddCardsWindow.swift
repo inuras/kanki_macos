@@ -80,8 +80,13 @@ public struct MacAddCardsWindow: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name)
                             .font(.headline)
-                        FieldEditor(text: $model[fieldAt: index])
-                            .focused($focusedField, equals: index)
+                        FieldEditor(
+                            text: $model[fieldAt: index],
+                            noteText: { model.allFieldText },
+                            // Back to the first field after each note is added.
+                            focusToken: index == 0 ? model.addedCount : nil
+                        )
+                        .focused($focusedField, equals: index)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -91,7 +96,8 @@ public struct MacAddCardsWindow: View {
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
                 }
-                Text("Fields accept HTML, such as <b>bold</b> or <img src=\"photo.jpg\">.")
+                Text("Fields accept HTML. ⌘⇧C makes a cloze (⌥ keeps the same number), ⌘B ⌘I ⌘U format the selection, and pasted or dropped images and sounds are added to the media folder.")
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -130,21 +136,6 @@ public struct MacAddCardsWindow: View {
 }
 
 /// A multi-line field with a text-field look.
-struct FieldEditor: View {
-    @Binding var text: String
-
-    var body: some View {
-        TextEditor(text: $text)
-            .font(.body)
-            .scrollContentBackground(.hidden)
-            .padding(6)
-            .frame(minHeight: 56)
-            .fixedSize(horizontal: false, vertical: true)
-            .background(.background, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
-    }
-}
-
 /// Field text as the editors show it, and as Anki stores it. Line breaks
 /// are `<br>` in a note and newlines in the editor.
 enum FieldText {
@@ -177,7 +168,7 @@ final class MacAddCardsModel {
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
     @ObservationIgnored @Dependency(\.notetypesService) private var notetypesService
     @ObservationIgnored @Dependency(\.notesService) private var notesService
-    @ObservationIgnored private var addedCount = 0
+    private(set) var addedCount = 0
 
     private static let lastNotetypeKey = "mac_add_last_notetype_id"
     private static let lastDeckKey = "mac_add_last_deck_id"
@@ -247,6 +238,9 @@ final class MacAddCardsModel {
 
     /// Adds the note and clears the fields for the next one. Tags, note type
     /// and deck stay, as in Anki.
+    /// Every field, for numbering clozes across the note.
+    var allFieldText: String { fieldValues.joined(separator: "\n") }
+
     func add() async -> Bool {
         guard canAdd, let deckID = selectedDeckID, let notetypeID = selectedNotetypeID else { return false }
         errorMessage = nil

@@ -79,6 +79,8 @@ public struct MacBrowseWindow: View {
             Text(model.deletionError ?? "")
         }
         .frame(minWidth: 980, minHeight: 560)
+        .modifier(MacBrowseActionSheets(model: model))
+        .focusedSceneValue(\.macBrowseModel, model)
         .task { await model.loadSidebar() }
         .task(id: model.query) { await model.search() }
         .onAppear { model.apply(coordinator.browseRequest) }
@@ -102,8 +104,24 @@ public struct MacBrowseWindow: View {
                 Label("All Notes", systemImage: "tray.full").tag(BrowseFilter.all)
                 Label("Due Today", systemImage: "calendar").tag(BrowseFilter.state("is:due"))
                 Label("New", systemImage: "sparkles").tag(BrowseFilter.state("is:new"))
+                Label("Learning", systemImage: "graduationcap").tag(BrowseFilter.state("is:learn"))
+                Label("Review", systemImage: "arrow.triangle.2.circlepath").tag(BrowseFilter.state("is:review"))
+                Label("Marked", systemImage: "star").tag(BrowseFilter.state("tag:marked"))
                 Label("Suspended", systemImage: "pause.circle").tag(BrowseFilter.state("is:suspended"))
+                Label("Buried", systemImage: "eye.slash").tag(BrowseFilter.state("is:buried"))
                 Label("Added Today", systemImage: "plus.circle").tag(BrowseFilter.state("added:1"))
+                Label("Studied Today", systemImage: "checkmark.circle").tag(BrowseFilter.state("rated:1"))
+                Label("Again Today", systemImage: "arrow.uturn.backward.circle").tag(BrowseFilter.state("rated:1:1"))
+            }
+            Section("Flags") {
+                ForEach(MacFlag.allCases) { flag in
+                    Label {
+                        Text(flag.title)
+                    } icon: {
+                        Image(systemName: "flag.fill").foregroundStyle(flag.color)
+                    }
+                    .tag(BrowseFilter.state(flag.search))
+                }
             }
             Section("Decks") {
                 OutlineGroup(model.tree, children: \.childNodes) { node in
@@ -123,6 +141,12 @@ public struct MacBrowseWindow: View {
                 Section("Tags") {
                     ForEach(model.tags, id: \.self) { tag in
                         Label(tag, systemImage: "tag").tag(BrowseFilter.tag(tag))
+                            .contextMenu {
+                                Button("Rename…") { model.sheet = .renameTag(tag) }
+                                Button("Delete", role: .destructive) {
+                                    Task { await model.deleteTag(tag) }
+                                }
+                            }
                     }
                 }
             }
@@ -174,6 +198,8 @@ public struct MacBrowseWindow: View {
                 .width(min: 70, ideal: 90)
             }
             .contextMenu(forSelectionType: NoteID.self) { ids in
+                MacBrowseActionItems(model: model, targets: ids)
+                Divider()
                 Button("Delete…", role: .destructive) { model.pendingDeletion = ids }
                     .disabled(ids.isEmpty)
             }
@@ -261,6 +287,10 @@ final class MacBrowseModel {
     private(set) var isSearching = false
     private(set) var searchError: String?
     var deletionError: String?
+    /// The bulk-action sheet on screen.
+    var sheet: BrowseSheet?
+    /// Why the last bulk action failed.
+    var actionError: String?
 
     private(set) var tree: [DeckTreeNode] = []
     private(set) var notetypes: [NotetypeNameId] = []
@@ -268,9 +298,10 @@ final class MacBrowseModel {
     private(set) var tags: [String] = []
     private(set) var deckNames: [DeckID: String] = [:]
 
-    @ObservationIgnored @Dependency(\.noteClient) private var noteClient
+    @ObservationIgnored @Dependency(\.noteClient) var noteClient
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
-    @ObservationIgnored @Dependency(\.tagClient) private var tagClient
+    @ObservationIgnored @Dependency(\.tagClient) var tagClient
+    @ObservationIgnored @Dependency(\.cardClient) var cardClient
     @ObservationIgnored @Dependency(\.notetypesService) private var notetypesService
     @ObservationIgnored private var appliedRequestID: UUID?
 
