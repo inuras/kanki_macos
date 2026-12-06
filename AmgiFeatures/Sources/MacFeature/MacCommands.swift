@@ -78,6 +78,13 @@ public struct MacCommands: Commands {
 
             Divider()
 
+            Toggle("Allow AI Assistants", isOn: Binding(
+                get: { KankiMCPServer.shared.isEnabled },
+                set: { KankiMCPServer.shared.isEnabled = $0 }
+            ))
+
+            Divider()
+
             if model?.isLoggedIn == true {
                 Button("Sign Out") { model?.logOut() }
             } else {

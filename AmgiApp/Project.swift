@@ -178,8 +178,19 @@ let project = Project(
                 // The target keeps its AmgiMac name; the shipped app is Kanki.app.
                 "PRODUCT_NAME": "Kanki",
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-                "ENABLE_HARDENED_RUNTIME": "YES",
-            ]) { _, value in value })
+                // Off while Kanki is signed ad hoc (no paid Developer ID): under
+                // the hardened runtime, library validation refuses to load the
+                // ad-hoc-signed AnkiRustLib.framework ("different Team IDs") and
+                // the app dies at launch. Turn it on together with Developer ID
+                // signing; notarization requires it.
+                "ENABLE_HARDENED_RUNTIME": "NO",
+            ]) { _, value in value }, configurations: [
+                .debug(name: .debug),
+                // Strip the symbol table from every Release build, not only
+                // archives: an unstripped Kanki binary is 24 MB, stripped
+                // 9 MB. Crash reports still symbolicate from the dSYM.
+                .release(name: .release, settings: ["DEPLOYMENT_POSTPROCESSING": "YES"]),
+            ])
         ),
         .target(
             name: "AmgiAppTests",

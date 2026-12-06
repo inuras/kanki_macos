@@ -27,6 +27,40 @@ does in Anki Desktop, AnkiMobile and AnkiDroid.
 Kanki started as a macOS port of [Amgi](https://github.com/antigluten/amgi),
 an open-source iOS Anki client, and shares its engine and modules.
 
+## Why Kanki: the same engine, a fraction of the weight
+
+Anki Desktop ships its interface as Python plus Qt 6, which bundles its own
+Chromium (Qt WebEngine). Kanki keeps Anki's Rust engine and replaces everything
+around it with SwiftUI and the WebKit already built into macOS.
+
+Measured on the same Apple Silicon Mac, Anki 26.9.4 against a Kanki Release
+build, both sitting at the deck list:
+
+| | Anki Desktop | Kanki | Gain |
+| --- | ---: | ---: | :---: |
+| App size on disk | 654 MB | 23 MB | **~28× smaller** |
+| Memory in use | ~388 MB | ~45 MB | **~8.5× less** |
+| Processes running | 5 | 1 | |
+
+- **Disk:** 478 MB of Anki's size is PyQt6 and Qt WebEngine alone.
+- **Memory:** Anki's total is its Python/Qt process (223 MB), three Chromium
+  helpers (~150 MB) and the mpv audio player (16 MB). Kanki is one native
+  process.
+- **While reviewing**, Kanki shows the card in a WebKit view, which adds a
+  shared system helper: an estimated 90–120 MB in total against 400 MB or more
+  for Anki, still about 4× less.
+- **Startup:** there is no Python interpreter or Chromium to boot, so Kanki
+  opens in well under a second (an estimate, not a benchmark), where Anki
+  usually takes a few seconds.
+
+What doesn't change: scheduling, search, import and sync run the same upstream
+Rust code, so they are exactly as fast and as correct as in Anki. And Anki
+does more: add-ons, the full card and note-type editors, shared decks.
+
+*Memory was read with `footprint` (compressed memory included). Anki had been
+open for a while with its own collection; Kanki opened a separate one, so the
+collections were not identical.*
+
 ## Features
 
 - **Sync with AnkiWeb** or your own self-hosted sync server, including full
@@ -53,25 +87,33 @@ an open-source iOS Anki client, and shares its engine and modules.
 - **In your language**: English, French, German and Spanish, following macOS
   or chosen in Settings ▸ General. Anki's own texts (intervals, statistics)
   follow the same language.
-- **Build cards with an AI**: turn on Settings ▸ AI and an MCP client such as
+- **Build cards with an AI**: click the ✨ **AI** button in the toolbar and an
+  MCP client such as
   Claude Code can create decks and add, search and edit notes. See below.
 
 ## Connecting an AI assistant (MCP)
 
 Kanki has a built-in [MCP](https://modelcontextprotocol.io) server. It is off
 by default, listens on `127.0.0.1` only, and every request needs the token
-shown in Settings ▸ AI. Kanki must be open while the assistant works.
+shown in the AI panel. Kanki must be open while the assistant works.
 
-1. Open Settings ▸ AI and turn on **Allow AI assistants to add cards**.
-2. Press **Copy Command** and run it in Terminal. It looks like:
+1. Click ✨ **AI** in the main window's toolbar and turn on the switch (or use
+   Collection ▸ **Allow AI Assistants**). The button shows a green dot while
+   it is on.
+2. Pick your assistant (**Claude Code**, **Claude Desktop** or **Other**) and
+   press **Copy**. For Claude Code it is one Terminal command:
 
    ```sh
    claude mcp add --transport http kanki http://127.0.0.1:47821/mcp \
      --header "Authorization: Bearer <token>"
    ```
 
+   Claude Desktop gets a ready-to-paste config block instead (it needs
+   Node.js).
 3. Ask, for example: *"Make a Japanese::Verbs deck with 20 Basic cards for
-   common N5 verbs."*
+   common N5 verbs."* The panel also has example requests to copy.
+4. **Recent activity** in the panel lists what the assistant created or
+   changed, each with a **Show** button that opens those notes in Browse.
 
 | Tool | What it does |
 | --- | --- |

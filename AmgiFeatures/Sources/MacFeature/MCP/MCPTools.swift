@@ -188,6 +188,11 @@ final class MCPTools {
         guard createIfMissing else { throw ToolError("No deck is named \"\(name)\". Call list_decks to see the decks.") }
         let creation = try await deckClient.create(name)
         MacCoordinator.shared.collectionDidChange()
+        KankiMCPServer.shared.record(
+            .deckCreated,
+            String(localized: "Created the deck \(DeckPath.display(name))"),
+            search: DeckSearch.term(name)
+        )
         return (DeckInfo(id: creation.id, name: name), true)
     }
 
@@ -275,7 +280,17 @@ final class MCPTools {
         }
         failures += writeErrors.map { ["index": JSONValue($0.index), "error": .string($0.message)] }
         let added = prepared.count - writeErrors.count
-        if added > 0 { MacCoordinator.shared.collectionDidChange() }
+        if added > 0 {
+            MacCoordinator.shared.collectionDidChange()
+            KankiMCPServer.shared.record(
+                .notesAdded,
+                String(localized: "Added \(added) notes to \(DeckPath.display(deck.name))"),
+                search: "\(DeckSearch.term(deck.name)) added:1"
+            )
+        }
+        if !failures.isEmpty {
+            KankiMCPServer.shared.record(.failed, String(localized: "\(failures.count) notes couldn't be added"))
+        }
         return [
             "deck": .string(deck.name),
             "note_type": .string(type.name),
@@ -358,6 +373,11 @@ final class MCPTools {
         }
         try await noteClient.save(note)
         MacCoordinator.shared.collectionDidChange()
+        KankiMCPServer.shared.record(
+            .noteUpdated,
+            String(localized: "Edited a note"),
+            search: "nid:\(note.id.rawValue)"
+        )
         return ["id": Self.id(note.id.rawValue), "updated": true]
     }
 

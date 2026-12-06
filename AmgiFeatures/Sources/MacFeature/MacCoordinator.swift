@@ -41,6 +41,8 @@ final class MacCoordinator {
     struct BrowseRequest: Equatable {
         let id = UUID()
         let deckFullName: String?
+        /// An Anki search to run instead of showing a deck.
+        var search: String?
     }
 
     struct AddCardsRequest: Equatable {
@@ -56,6 +58,10 @@ final class MacCoordinator {
 
     func requestBrowse(deckFullName: String?) {
         browseRequest = BrowseRequest(deckFullName: deckFullName)
+    }
+
+    func requestBrowse(search: String) {
+        browseRequest = BrowseRequest(deckFullName: nil, search: search)
     }
 
     func requestAddCards(in deckID: DeckID) {

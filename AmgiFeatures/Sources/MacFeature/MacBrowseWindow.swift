@@ -293,7 +293,7 @@ final class MacBrowseModel {
         guard let request, request.id != appliedRequestID else { return }
         appliedRequestID = request.id
         filter = request.deckFullName.map(BrowseFilter.deck) ?? .all
-        searchText = ""
+        searchText = request.search ?? ""
     }
 
     func loadSidebar() async {

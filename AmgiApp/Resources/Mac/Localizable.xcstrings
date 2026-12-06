@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ connected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ connecté"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ conectado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verbunden"
+          }
+        }
+      }
+    },
     "%@ correct" : {
       "localizations" : {
         "fr" : {
@@ -317,6 +339,82 @@
         }
       }
     },
+    "%lld notes couldn't be added" : {
+      "localizations" : {
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note n’a pas pu être ajoutée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes n’ont pas pu être ajoutées"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note couldn't be added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes couldn't be added"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se pudo añadir %lld nota"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se pudieron añadir %lld notas"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Notiz konnte nicht hinzugefügt werden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Notizen konnten nicht hinzugefügt werden"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld notes couldn't be deleted." : {
       "localizations" : {
         "fr" : {
@@ -579,6 +677,94 @@
         }
       }
     },
+    "AI Assistant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant IA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Assistent"
+          }
+        }
+      }
+    },
+    "AI Assistant: create cards with Claude" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant IA : créez des cartes avec Claude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA: crea tarjetas con Claude"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Assistent: Karten mit Claude erstellen"
+          }
+        }
+      }
+    },
+    "AI Assistant: on" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant IA : activé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de IA: activado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Assistent: an"
+          }
+        }
+      }
+    },
+    "AI Settings…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages de l’IA…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de IA…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Einstellungen…"
+          }
+        }
+      }
+    },
     "Account" : {
       "localizations" : {
         "fr" : {
@@ -729,6 +915,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notiz hinzufügen (⌘↩)"
+          }
+        }
+      }
+    },
+    "Added %lld notes to %@" : {
+      "localizations" : {
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note ajoutée à %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes ajoutées à %@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld note to %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld notes to %@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nota añadida a %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notas añadidas a %@"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Notiz zu %@ hinzugefügt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Notizen zu %@ hinzugefügt"
+                }
+              }
+            }
           }
         }
       }
@@ -909,6 +1171,28 @@
         }
       }
     },
+    "Allow AI Assistants" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les assistants IA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir asistentes de IA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Assistenten erlauben"
+          }
+        }
+      }
+    },
     "Allow AI assistants to add cards" : {
       "localizations" : {
         "fr" : {
@@ -949,6 +1233,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Voreinstellung auch für alle Unterstapel verwenden"
+          }
+        }
+      }
+    },
+    "An assistant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un assistant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un asistente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Assistent"
           }
         }
       }
@@ -997,6 +1303,28 @@
         }
       }
     },
+    "Any MCP client that supports Streamable HTTP can connect with this address and header." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout client MCP compatible Streamable HTTP peut se connecter avec cette adresse et cet en-tête."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier cliente MCP compatible con Streamable HTTP puede conectarse con esta dirección y cabecera."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder MCP-Client mit Streamable-HTTP-Unterstützung kann sich mit dieser Adresse und diesem Header verbinden."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "fr" : {
@@ -1015,6 +1343,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erscheinungsbild"
+          }
+        }
+      }
+    },
+    "Ask the assistant for cards. They appear in Kanki right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez des cartes à l’assistant. Elles apparaissent aussitôt dans Kanki."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide tarjetas al asistente. Aparecen en Kanki al instante."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte den Assistenten um Karten. Sie erscheinen sofort in Kanki."
+          }
+        }
+      }
+    },
+    "Assistant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
           }
         }
       }
@@ -1481,6 +1853,50 @@
         }
       }
     },
+    "Claude Code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Desktop" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Desktop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Desktop"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Desktop"
+          }
+        }
+      }
+    },
     "Collection" : {
       "localizations" : {
         "fr" : {
@@ -1569,46 +1985,46 @@
         }
       }
     },
-    "Connect Claude Code" : {
+    "Connect Claude Code or Claude Desktop with the command Kanki gives you." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecter Claude Code"
+            "value" : "Connectez Claude Code ou Claude Desktop avec la commande fournie par Kanki."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectar Claude Code"
+            "value" : "Conecta Claude Code o Claude Desktop con el comando que te da Kanki."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code verbinden"
+            "value" : "Verbinde Claude Code oder Claude Desktop mit dem Befehl, den Kanki dir gibt."
           }
         }
       }
     },
-    "Connection" : {
+    "Connect an assistant" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion"
+            "value" : "Connecter un assistant"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conexión"
+            "value" : "Conectar un asistente"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung"
+            "value" : "Einen Assistenten verbinden"
           }
         }
       }
@@ -1635,24 +2051,68 @@
         }
       }
     },
-    "Copy Command" : {
+    "Copied" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier la commande"
+            "value" : "Copié"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar comando"
+            "value" : "Copiado"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Befehl kopieren"
+            "value" : "Kopiert"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        }
+      }
+    },
+    "Copy this request" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier cette demande"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar esta petición"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anfrage kopieren"
           }
         }
       }
@@ -2173,6 +2633,50 @@
         }
       }
     },
+    "Create a deck Spanish::Food with 20 Basic cards for common foods." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crée un paquet Espagnol::Nourriture avec 20 cartes Basique sur les aliments courants."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un mazo Francés::Comida con 20 tarjetas Básico sobre alimentos comunes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle einen Stapel Spanisch::Essen mit 20 Basis-Karten zu gängigen Lebensmitteln."
+          }
+        }
+      }
+    },
+    "Created the deck %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paquet %@ créé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mazo %@ creado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stapel %@ erstellt"
+          }
+        }
+      }
+    },
     "Daily Limits" : {
       "localizations" : {
         "fr" : {
@@ -2679,6 +3183,28 @@
         }
       }
     },
+    "Edited a note" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note modifiée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota editada"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz bearbeitet"
+          }
+        }
+      }
+    },
     "FSRS is the modern scheduler. Turning it on or off affects every deck in the collection." : {
       "localizations" : {
         "fr" : {
@@ -2719,6 +3245,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Felder akzeptieren HTML, etwa <b>fett</b> oder <img src=\"photo.jpg\">."
+          }
+        }
+      }
+    },
+    "Find cards with spelling mistakes in my French deck and fix them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouve les cartes avec des fautes d’orthographe dans mon paquet d’anglais et corrige-les."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca tarjetas con faltas de ortografía en mi mazo de inglés y corrígelas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde Karten mit Rechtschreibfehlern in meinem Englisch-Stapel und korrigiere sie."
           }
         }
       }
@@ -3097,6 +3645,28 @@
         }
       }
     },
+    "In Claude Desktop, open Settings ▸ Developer ▸ Edit Config, paste this into the file, save, and restart Claude Desktop. Needs Node.js." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Claude Desktop, ouvrez Réglages ▸ Développeur ▸ Modifier la configuration, collez ceci dans le fichier, enregistrez et redémarrez Claude Desktop. Nécessite Node.js."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Claude Desktop, abre Ajustes ▸ Desarrollador ▸ Editar configuración, pega esto en el archivo, guarda y reinicia Claude Desktop. Requiere Node.js."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne in Claude Desktop Einstellungen ▸ Entwickler ▸ Konfiguration bearbeiten, füge dies in die Datei ein, sichere sie und starte Claude Desktop neu. Benötigt Node.js."
+          }
+        }
+      }
+    },
     "Include Backlog" : {
       "localizations" : {
         "fr" : {
@@ -3181,28 +3751,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanki importiert Anki-Stapelpakete (.apkg) und Sammlungspakete (.colpkg)."
-          }
-        }
-      }
-    },
-    "Kanki runs an MCP server on this Mac only. An assistant such as Claude can then list your decks, create decks and add, search and edit notes while Kanki is open." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kanki fait tourner un serveur MCP accessible uniquement depuis ce Mac. Un assistant comme Claude peut alors lister vos paquets, créer des paquets et ajouter, rechercher et modifier des notes tant que Kanki est ouvert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kanki ejecuta un servidor MCP accesible solo desde este Mac. Un asistente como Claude puede entonces ver tus mazos, crear mazos y añadir, buscar y editar notas mientras Kanki esté abierto."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kanki betreibt einen MCP-Server, der nur auf diesem Mac erreichbar ist. Ein Assistent wie Claude kann dann deine Stapel auflisten, Stapel erstellen und Notizen hinzufügen, suchen und bearbeiten, solange Kanki geöffnet ist."
           }
         }
       }
@@ -3471,6 +4019,28 @@
         }
       }
     },
+    "Let an AI such as Claude create decks and add cards for you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez une IA comme Claude créer des paquets et ajouter des cartes pour vous."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja que una IA como Claude cree mazos y añada tarjetas por ti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass eine KI wie Claude Stapel erstellen und Karten für dich hinzufügen."
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "fr" : {
@@ -3533,6 +4103,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ort"
+          }
+        }
+      }
+    },
+    "Look at my decks and add 10 cards on what my biggest deck is missing." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde mes paquets et ajoute 10 cartes sur ce qui manque à mon plus gros paquet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira mis mazos y añade 10 tarjetas sobre lo que le falta a mi mazo más grande."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh dir meine Stapel an und füge 10 Karten zu dem hinzu, was meinem größten Stapel fehlt."
           }
         }
       }
@@ -4417,6 +5009,28 @@
         }
       }
     },
+    "Nothing yet. What an assistant adds or changes shows up here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien pour l’instant. Ce qu’un assistant ajoute ou modifie s’affichera ici."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada todavía. Lo que un asistente añada o cambie aparecerá aquí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts. Was ein Assistent hinzufügt oder ändert, erscheint hier."
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "fr" : {
@@ -4461,6 +5075,28 @@
         }
       }
     },
+    "Only apps on this Mac can connect, and only while Kanki is open." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules les apps de ce Mac peuvent se connecter, et seulement quand Kanki est ouvert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo las apps de este Mac pueden conectarse, y solo mientras Kanki esté abierto."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Apps auf diesem Mac können sich verbinden, und nur solange Kanki geöffnet ist."
+          }
+        }
+      }
+    },
     "Options" : {
       "localizations" : {
         "fr" : {
@@ -4501,6 +5137,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen…"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
           }
         }
       }
@@ -4633,6 +5291,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drücke während der Wiederholung R, um das Audio einer Karte erneut abzuspielen."
+          }
+        }
+      }
+    },
+    "Ready · %@ connected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt · %@ connecté"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo · %@ conectado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit · %@ verbunden"
+          }
+        }
+      }
+    },
+    "Ready · waiting for an assistant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt · en attente d’un assistant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo · esperando a un asistente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit · wartet auf einen Assistenten"
+          }
+        }
+      }
+    },
+    "Recent activity" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité récente"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad reciente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Aktivität"
           }
         }
       }
@@ -5033,46 +5757,24 @@
         }
       }
     },
-    "Run this in Terminal. Other MCP clients need the address above and an Authorization header with \"Bearer\" followed by the token." : {
+    "Run this once in Terminal, then start Claude Code." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exécutez ceci dans le Terminal. Les autres clients MCP ont besoin de l’adresse ci-dessus et d’un en-tête Authorization contenant « Bearer » suivi du jeton."
+            "value" : "Exécutez ceci une fois dans le Terminal, puis lancez Claude Code."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ejecuta esto en Terminal. Otros clientes MCP necesitan la dirección de arriba y una cabecera Authorization con «Bearer» seguido del token."
+            "value" : "Ejecuta esto una vez en Terminal y luego abre Claude Code."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Führe dies im Terminal aus. Andere MCP-Clients brauchen die Adresse oben und einen Authorization-Header mit „Bearer“ gefolgt vom Token."
-          }
-        }
-      }
-    },
-    "Running" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En marche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En funcionamiento"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiv"
+            "value" : "Führe dies einmal im Terminal aus und starte dann Claude Code."
           }
         }
       }
@@ -5561,6 +6263,28 @@
         }
       }
     },
+    "Show these notes in Browse" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher ces notes dans Parcourir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar estas notas en Explorar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Notizen in „Durchsuchen“ zeigen"
+          }
+        }
+      }
+    },
     "Show your progress (⌘T)" : {
       "localizations" : {
         "fr" : {
@@ -5799,28 +6523,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Statistiken"
-          }
-        }
-      }
-    },
-    "Status" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "État"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Status"
           }
         }
       }
@@ -6085,6 +6787,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisiere, um deine Sammlung auf diesen Mac zu holen, oder erstelle einen Stapel."
+          }
+        }
+      }
+    },
+    "Sync with your server (⌘Y)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser avec votre serveur (⌘Y)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar con tu servidor (⌘Y)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Server synchronisieren (⌘Y)"
           }
         }
       }
@@ -6591,6 +7315,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Try asking" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayez de demander"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba a pedir"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probier zum Beispiel"
+          }
+        }
+      }
+    },
+    "Turn on the switch above." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez l’interrupteur ci-dessus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el interruptor de arriba."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte den Schalter oben ein."
+          }
+        }
+      }
+    },
+    "Turn these lecture notes into cloze cards in my Biology deck: …" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transforme ces notes de cours en cartes à trous dans mon paquet Biologie : …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convierte estos apuntes en tarjetas de huecos en mi mazo de Biología: …"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach aus diesen Vorlesungsnotizen Lückentext-Karten in meinem Biologie-Stapel: …"
           }
         }
       }

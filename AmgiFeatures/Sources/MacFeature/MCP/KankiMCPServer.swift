@@ -28,6 +28,43 @@ public final class KankiMCPServer {
 
     private(set) var status: Status = .stopped
 
+    /// What assistants did this session, newest first, so the user can see
+    /// (and open in Browse) what an AI changed.
+    private(set) var activity: [Activity] = []
+
+    /// The app that connected last, from its `initialize` request.
+    private(set) var clientName: String?
+
+    struct Activity: Identifiable, Equatable {
+        enum Kind: Equatable {
+            case connected, deckCreated, notesAdded, noteUpdated, failed
+
+            var systemImage: String {
+                switch self {
+                case .connected: "link"
+                case .deckCreated: "folder.badge.plus"
+                case .notesAdded: "plus.rectangle.on.rectangle"
+                case .noteUpdated: "pencil"
+                case .failed: "exclamationmark.triangle"
+                }
+            }
+        }
+
+        let id = UUID()
+        let date = Date.now
+        let kind: Kind
+        let text: String
+        /// An Anki search that shows what changed, if anything did.
+        let search: String?
+    }
+
+    static let maximumActivity = 50
+
+    func record(_ kind: Activity.Kind, _ text: String, search: String? = nil) {
+        activity.insert(Activity(kind: kind, text: text, search: search), at: 0)
+        if activity.count > Self.maximumActivity { activity.removeLast(activity.count - Self.maximumActivity) }
+    }
+
     var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: Keys.enabled)
@@ -171,6 +208,14 @@ public final class KankiMCPServer {
         return .json(response)
     }
 
+    /// "claude-code" → "Claude Code"; names that already read well are kept.
+    private static func displayName(ofClient name: String) -> String {
+        guard !name.contains(" ") else { return name }
+        return name.split(whereSeparator: { $0 == "-" || $0 == "_" })
+            .map { $0.prefix(1).uppercased() + $0.dropFirst() }
+            .joined(separator: " ")
+    }
+
     private static func isLocalOrigin(_ origin: String) -> Bool {
         guard let host = URL(string: origin)?.host() else { return false }
         return ["localhost", "127.0.0.1", "::1"].contains(host)
@@ -185,6 +230,11 @@ public final class KankiMCPServer {
         let params = message["params"] ?? [:]
         switch method {
         case "initialize":
+            let name = params["clientInfo"]?["title"]?.stringValue ?? params["clientInfo"]?["name"]?.stringValue
+            clientName = name.map(Self.displayName(ofClient:))
+            // A client reconnects for every conversation: one line per app.
+            let line = String(localized: "\(clientName ?? String(localized: "An assistant")) connected")
+            if activity.first?.text != line { record(.connected, line) }
             let requested = params["protocolVersion"]?.stringValue
             let version = requested.flatMap { Self.protocolVersions.contains($0) ? $0 : nil }
                 ?? Self.protocolVersions[0]

@@ -69,7 +69,10 @@ public struct MacRootView: View {
                     }
                 }
                 .disabled(model.isSyncing)
-                .help(model.syncStatus ?? "Sync with your server (⌘Y)")
+                .help(model.syncStatus.map { Text(verbatim: $0) } ?? Text("Sync with your server (⌘Y)"))
+            }
+            ToolbarItem(placement: .primaryAction) {
+                AIToolbarButton()
             }
         }
         .sheet(isPresented: $model.isPresentingLogin) {
@@ -241,5 +244,31 @@ public struct MacRootView: View {
 
     private var fullSyncTitle: String {
         model.fullSyncPrompt == .serverEmpty ? String(localized: "Upload Collection?") : String(localized: "Full Sync Required")
+    }
+}
+
+/// The toolbar's AI button: opens the AI panel, and shows at a glance
+/// whether assistants can reach the collection.
+private struct AIToolbarButton: View {
+    @State private var isPresented = false
+    private let server = KankiMCPServer.shared
+
+    var body: some View {
+        Button {
+            isPresented.toggle()
+        } label: {
+            Label("AI", systemImage: "sparkles")
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(server.status == .running ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                .overlay(alignment: .topTrailing) {
+                    if server.status == .running {
+                        Circle().fill(.green).frame(width: 7, height: 7).offset(x: 3, y: -2)
+                    }
+                }
+        }
+        .help(server.isEnabled ? Text("AI Assistant: on") : Text("AI Assistant: create cards with Claude"))
+        .popover(isPresented: $isPresented, arrowEdge: .bottom) {
+            MacAIPanel()
+        }
     }
 }

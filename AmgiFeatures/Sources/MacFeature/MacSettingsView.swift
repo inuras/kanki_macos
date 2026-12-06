@@ -20,13 +20,15 @@ public struct MacSettingsView: View {
     public var body: some View {
         TabView {
             Tab("General", systemImage: "gearshape") { GeneralSettings() }
+            Tab("AI", systemImage: "sparkles") { AISettings() }
             Tab("Review", systemImage: "rectangle.on.rectangle") { ReviewSettings() }
             Tab("Scheduling", systemImage: "calendar") { SchedulingSettings() }
             Tab("Sync", systemImage: "arrow.triangle.2.circlepath") { SyncSettings() }
             Tab("Collection", systemImage: "externaldrive") { CollectionSettings() }
-            Tab("AI", systemImage: "sparkles") { AISettings() }
         }
-        .frame(width: 480)
+        // Wide enough that every tab shows in every language: a narrower
+        // window moves the last tabs into an overflow menu.
+        .frame(width: 640)
         .scenePadding()
     }
 }
@@ -317,19 +319,28 @@ private struct CollectionSettings: View {
 /// Turns on Kanki's MCP server and shows how to connect an assistant to it.
 private struct AISettings: View {
     @Bindable private var server = KankiMCPServer.shared
+    @Environment(\.openWindow) private var openWindow
     @State private var showsToken = false
 
     var body: some View {
         Form {
             Section {
-                Toggle("Allow AI assistants to add cards", isOn: $server.isEnabled)
-                LabeledContent("Status") { statusLabel }
-            } footer: {
-                Text("Kanki runs an MCP server on this Mac only. An assistant such as Claude can then list your decks, create decks and add, search and edit notes while Kanki is open.")
+                AIHeader()
             }
 
             if server.isEnabled {
-                Section("Connection") {
+                Section {
+                    AIConnectGuide()
+                }
+
+                Section {
+                    AIActivityList { search in
+                        MacCoordinator.shared.requestBrowse(search: search)
+                        openWindow(id: MacWindowID.browse)
+                    }
+                }
+
+                Section("Advanced") {
                     LabeledContent("Address") {
                         Text(server.endpoint).textSelection(.enabled).monospaced()
                     }
@@ -347,40 +358,12 @@ private struct AISettings: View {
                     Button("New Token", role: .destructive) { server.regenerateToken() }
                         .help("Assistants set up with the old token stop working.")
                 }
-
+            } else {
                 Section {
-                    Text(claudeCommand)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                    Button("Copy Command", systemImage: "doc.on.doc") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(claudeCommand, forType: .string)
-                    }
-                } header: {
-                    Text("Connect Claude Code")
-                } footer: {
-                    Text("Run this in Terminal. Other MCP clients need the address above and an Authorization header with \"Bearer\" followed by the token.")
+                    AIHowItWorks()
                 }
             }
         }
         .formStyle(.grouped)
-    }
-
-    private var claudeCommand: String {
-        "claude mcp add --transport http kanki \(server.endpoint) --header \"Authorization: Bearer \(server.token)\""
-    }
-
-    @ViewBuilder
-    private var statusLabel: some View {
-        switch server.status {
-        case .stopped:
-            Label("Off", systemImage: "circle").foregroundStyle(.secondary)
-        case .starting:
-            Label("Starting…", systemImage: "circle.dotted").foregroundStyle(.secondary)
-        case .running:
-            Label("Running", systemImage: "circle.fill").foregroundStyle(.green)
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
-        }
     }
 }
