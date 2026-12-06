@@ -12,7 +12,7 @@ import Observation
 import os
 import SwiftUI
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "NoteEditor")
+private let logger = Logger.kanki("NoteEditor")
 
 /// The browser's editor for one note: its fields, its tags, and which decks
 /// its cards are in.

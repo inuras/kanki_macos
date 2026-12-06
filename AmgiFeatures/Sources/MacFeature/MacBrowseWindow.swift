@@ -12,7 +12,7 @@ import Observation
 import os
 public import SwiftUI
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "Browse")
+private let logger = Logger.kanki("Browse")
 
 /// Desktop Anki's browser: filters on the left, the matching notes in a
 /// table, the selected note's editor on the right. The search field takes

@@ -12,7 +12,7 @@ import Observation
 import os
 public import SwiftUI
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "AddCards")
+private let logger = Logger.kanki("AddCards")
 
 /// Desktop Anki's Add window: pick a note type and a deck, fill the fields,
 /// press ⌘↩. The window stays open for the next note, as in Anki.

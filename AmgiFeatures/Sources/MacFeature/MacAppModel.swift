@@ -13,7 +13,7 @@ import Foundation
 import Observation
 import os
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "MacAppModel")
+private let logger = Logger.kanki("MacAppModel")
 
 /// Window-level state for the Mac app: the deck tree, sync, and sign-in.
 /// One per window, published to the menu bar through `focusedSceneValue`.

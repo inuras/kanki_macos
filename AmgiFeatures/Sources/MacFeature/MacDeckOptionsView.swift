@@ -10,7 +10,7 @@ import Observation
 import os
 import SwiftUI
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "DeckOptions")
+private let logger = Logger.kanki("DeckOptions")
 
 /// Desktop Anki's deck options: the settings of the preset the deck uses.
 /// A preset can be shared by several decks, and the sheet says so, because a

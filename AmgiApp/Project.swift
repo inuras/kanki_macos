@@ -109,7 +109,7 @@ let project = Project(
             name: "AmgiMac",
             destinations: [.mac],
             product: .app,
-            bundleId: "com.amgiapp.AmgiMac",
+            bundleId: "com.azizkhalfat.Kanki",
             deploymentTargets: .macOS("15.0"),
             infoPlist: .extendingDefault(with: [
                 "CFBundleDisplayName": "Kanki",
@@ -125,18 +125,18 @@ let project = Project(
                         "CFBundleTypeName": "Anki Deck Package",
                         "CFBundleTypeRole": "Viewer",
                         "LSHandlerRank": "Alternate",
-                        "LSItemContentTypes": .array(["com.amgiapp.anki-package"]),
+                        "LSItemContentTypes": .array(["com.azizkhalfat.kanki.anki-package"]),
                     ]),
                     .dictionary([
                         "CFBundleTypeName": "Anki Collection Package",
                         "CFBundleTypeRole": "Viewer",
                         "LSHandlerRank": "Alternate",
-                        "LSItemContentTypes": .array(["com.amgiapp.anki-collection-package"]),
+                        "LSItemContentTypes": .array(["com.azizkhalfat.kanki.anki-collection-package"]),
                     ]),
                 ]),
                 "UTImportedTypeDeclarations": .array([
                     .dictionary([
-                        "UTTypeIdentifier": "com.amgiapp.anki-package",
+                        "UTTypeIdentifier": "com.azizkhalfat.kanki.anki-package",
                         "UTTypeDescription": "Anki Deck Package",
                         "UTTypeConformsTo": .array(["public.data", "public.archive"]),
                         "UTTypeTagSpecification": .dictionary([
@@ -144,7 +144,7 @@ let project = Project(
                         ]),
                     ]),
                     .dictionary([
-                        "UTTypeIdentifier": "com.amgiapp.anki-collection-package",
+                        "UTTypeIdentifier": "com.azizkhalfat.kanki.anki-collection-package",
                         "UTTypeDescription": "Anki Collection Package",
                         "UTTypeConformsTo": .array(["public.data", "public.archive"]),
                         "UTTypeTagSpecification": .dictionary([

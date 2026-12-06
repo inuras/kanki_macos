@@ -9,7 +9,7 @@ import AnkiSync
 import os
 import SwiftUI
 
-private let logger = Logger(subsystem: "com.amgiapp.AmgiMac", category: "MacLogin")
+private let logger = Logger.kanki("MacLogin")
 
 /// Sign-in sheet for AnkiWeb or a self-hosted sync server. An empty server
 /// field means AnkiWeb and is stored as `SyncEndpoint.ankiWeb`.

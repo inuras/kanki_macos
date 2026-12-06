@@ -16,7 +16,7 @@ enum MacPreferences {
 
 extension UTType {
     /// Declared in the Mac target's Info.plist (`UTImportedTypeDeclarations`).
-    static let ankiPackage = UTType(importedAs: "com.amgiapp.anki-package")
+    static let ankiPackage = UTType(importedAs: "com.azizkhalfat.kanki.anki-package")
     /// A whole-collection backup (`.colpkg`); importing one replaces the collection.
-    static let ankiCollectionPackage = UTType(importedAs: "com.amgiapp.anki-collection-package")
+    static let ankiCollectionPackage = UTType(importedAs: "com.azizkhalfat.kanki.anki-collection-package")
 }
