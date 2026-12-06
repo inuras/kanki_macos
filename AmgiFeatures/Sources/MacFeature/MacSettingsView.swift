@@ -4,6 +4,7 @@
 //
 
 import AnkiBackend
+import AnkiKit
 import AnkiServices
 import AnkiSync
 import AppCore
@@ -20,6 +21,7 @@ public struct MacSettingsView: View {
         TabView {
             Tab("General", systemImage: "gearshape") { GeneralSettings() }
             Tab("Review", systemImage: "rectangle.on.rectangle") { ReviewSettings() }
+            Tab("Scheduling", systemImage: "calendar") { SchedulingSettings() }
             Tab("Sync", systemImage: "arrow.triangle.2.circlepath") { SyncSettings() }
             Tab("Collection", systemImage: "externaldrive") { CollectionSettings() }
         }
@@ -77,6 +79,100 @@ private struct ReviewSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+// MARK: - Scheduling
+
+/// Desktop Anki's collection-wide scheduling preferences. They live in the
+/// collection, so they sync with Anki on other devices.
+private struct SchedulingSettings: View {
+    @Dependency(\.collectionService) private var collectionService
+    @State private var preferences: CollectionPreferences?
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Form {
+            if let binding = Binding($preferences) {
+                Section {
+                    Picker("Next day starts at", selection: binding.rolloverHour) {
+                        ForEach(0..<24, id: \.self) { hour in
+                            Text(Self.hourLabel(hour)).tag(hour)
+                        }
+                    }
+                    LabeledContent("Learn ahead limit") {
+                        minutesField(binding.learnAheadMinutes, range: 0...1440)
+                    }
+                } footer: {
+                    Text("When nothing else is due, learning cards due within the learn-ahead limit are shown early.")
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    LabeledContent("Timebox time limit") {
+                        minutesField(binding.timeboxMinutes, range: 0...1440)
+                    }
+                    Toggle("Show remaining card count", isOn: binding.showRemainingDueCounts)
+                } footer: {
+                    Text("The timebox reports your progress every few minutes during review. 0 turns it off.")
+                        .foregroundStyle(.secondary)
+                }
+                if let errorMessage {
+                    Text(errorMessage)
+                        .foregroundStyle(.red)
+                }
+            } else if let errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.red)
+            } else {
+                ProgressView()
+            }
+        }
+        .formStyle(.grouped)
+        .task { await load() }
+        .onChange(of: preferences) { old, new in
+            // Only a change the user made, not the first load.
+            guard old != nil, let new else { return }
+            Task { await save(new) }
+        }
+    }
+
+    private func minutesField(_ value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 6) {
+            TextField("", value: value, format: .number)
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+                .frame(width: 60)
+            Stepper("", value: value, in: range)
+                .labelsHidden()
+            Text("minutes")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// "4 AM" or "04:00", following the user's clock format.
+    private static func hourLabel(_ hour: Int) -> String {
+        let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private func load() async {
+        let service = collectionService
+        do {
+            preferences = try await backendOffload { try service.getPreferences() }
+        } catch {
+            errorMessage = "Couldn't load preferences: \(error.localizedDescription)"
+        }
+    }
+
+    private func save(_ preferences: CollectionPreferences) async {
+        let service = collectionService
+        do {
+            try await backendOffload { try service.setPreferences(preferences) }
+            errorMessage = nil
+            MacCoordinator.shared.collectionDidChange()
+        } catch {
+            errorMessage = "Couldn't save preferences: \(error.localizedDescription)"
+        }
     }
 }
 

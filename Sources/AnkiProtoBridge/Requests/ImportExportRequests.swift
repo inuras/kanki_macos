@@ -106,6 +106,35 @@ extension Request where Response == Void {
     }
 }
 
+// MARK: - importCollectionPackage
+
+extension Request where Response == Void {
+    /// Replaces the collection at `colPath` with the contents of the
+    /// `.colpkg` at `backupPath`, and its media with the package's media.
+    /// The backend requires the collection to be **closed** first; callers
+    /// reopen it afterwards.
+    public static func importCollectionPackage(
+        backupPath: String,
+        colPath: String,
+        mediaFolder: String,
+        mediaDb: String
+    ) -> Self {
+        Self(
+            serviceId: ServiceID.importExport,
+            methodId: ImportExportMethod.importCollectionPackage,
+            encode: {
+                var proto = Anki_ImportExport_ImportCollectionPackageRequest()
+                proto.backupPath = backupPath
+                proto.colPath = colPath
+                proto.mediaFolder = mediaFolder
+                proto.mediaDb = mediaDb
+                return try proto.serializedData()
+            },
+            decode: { _ in () }
+        )
+    }
+}
+
 // MARK: - exportCollectionPackage
 
 extension Request where Response == Void {

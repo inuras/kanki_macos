@@ -23,15 +23,17 @@ public enum ResolvedRenderMode: Equatable, Sendable {
     case html
 }
 
-/// How many cards the session asks the engine to gather at a time.
-///
-/// File scope rather than a static of the class: every gather happens inside a
-/// `Task.detached`, and a MainActor-isolated static is not reachable from there.
-private let queueFetchLimit: Int32 = 200
-
 @Observable @MainActor
 public final class ReviewSession {
     public let deckId: DeckID
+    /// Cards per gather, on every start, answer and undo. The engine reads each
+    /// gathered card and computes its four next scheduling states, so this is
+    /// the per-answer cost. The session only shows the head and prefetches the
+    /// one after it, so 2 is enough for a host without a card menu;
+    /// `requeueAfterCardRemoval` counts what left study within the gathered
+    /// queue, so a host that offers take-outs keeps the default of 200.
+    /// Captured into a local before each `Task.detached`.
+    private let queueFetchLimit: Int32
 
     @ObservationIgnored @Dependency(\.decksService) var decks
     @ObservationIgnored @Dependency(\.schedulerService) var scheduler
@@ -152,8 +154,9 @@ public final class ReviewSession {
 
     // MARK: - Init
 
-    public init(deckId: DeckID) {
+    public init(deckId: DeckID, queueFetchLimit: Int32 = 200) {
         self.deckId = deckId
+        self.queueFetchLimit = max(2, queueFetchLimit)
     }
 
     // MARK: - Public interface
@@ -171,13 +174,14 @@ public final class ReviewSession {
         let notetypesClient = self.notetypesClient
         let cardRendering = self.cardRendering
         let deckId = self.deckId
+        let fetchLimit = queueFetchLimit
         Task {
             defer { finishTransition() }
             do {
                 let (queue, name) = try await Task.detached { () -> (QueuedCardsResult, String) in
                     try decks.setCurrentDeck(deckId)
                     let name = (try? decks.getCurrentDeck().name) ?? ""
-                    return (try scheduler.getQueuedCards(queueFetchLimit), name)
+                    return (try scheduler.getQueuedCards(fetchLimit), name)
                 }.value
                 deckName = name
                 applyFreshGather(queue)
@@ -237,6 +241,7 @@ public final class ReviewSession {
         let timeSpent = UInt32(min(max(elapsedMs, 0), Int64(UInt32.max)))
         let cardId = queued.card.id
         let states = queued.states
+        let fetchLimit = queueFetchLimit
         let scheduler = self.scheduler
         let notes = self.notes
         let notetypes = self.notetypes
@@ -255,7 +260,7 @@ public final class ReviewSession {
                 do {
                     let queue = try await Task.detached {
                         try scheduler.answerReviewCard(cardId, rating, timeSpent, states)
-                        return try scheduler.getQueuedCards(queueFetchLimit)
+                        return try scheduler.getQueuedCards(fetchLimit)
                     }.value
 
                     answerError = nil
@@ -285,6 +290,7 @@ public final class ReviewSession {
         isAdvancing = true
 
         let collection = self.collection
+        let fetchLimit = queueFetchLimit
         let scheduler = self.scheduler
         let notes = self.notes
         let notetypes = self.notetypes
@@ -297,7 +303,7 @@ public final class ReviewSession {
                 let queue = try await Task.detached {
                     try collection.undoLast()
                     // Re-fetch queue — Anki places the undone card at the front
-                    return try scheduler.getQueuedCards(queueFetchLimit)
+                    return try scheduler.getQueuedCards(fetchLimit)
                 }.value
 
                 canUndo = false
@@ -382,6 +388,7 @@ public final class ReviewSession {
         let notetypesClient = self.notetypesClient
         let cardRendering = self.cardRendering
         let targetNoteId = currentQueuedCard?.card.nid
+        let fetchLimit = queueFetchLimit
 
         // Identity snapshot of what this action could have touched. A card-menu
         // action aims at the card on screen or at its note, so only that note's
@@ -396,7 +403,7 @@ public final class ReviewSession {
             defer { finishTransition() }
             do {
                 let queue = try await Task.detached {
-                    try scheduler.getQueuedCards(queueFetchLimit)
+                    try scheduler.getQueuedCards(fetchLimit)
                 }.value
 
                 requeueError = nil

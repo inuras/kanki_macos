@@ -7,7 +7,7 @@
 
 import AnkiBackend
 import AnkiProtoBridge
-import AnkiKit
+public import AnkiKit
 public import Dependencies
 import DependenciesMacros
 
@@ -15,6 +15,9 @@ import DependenciesMacros
 public struct CollectionService: Sendable {
     public var checkDatabase: @Sendable () throws -> [String]
     public var undoLast: @Sendable () throws -> Void
+    /// Collection-wide preferences (next day starts at, learn-ahead limit…).
+    public var getPreferences: @Sendable () throws -> CollectionPreferences
+    public var setPreferences: @Sendable (_ preferences: CollectionPreferences) throws -> Void
 }
 
 extension CollectionService: DependencyKey {
@@ -26,6 +29,12 @@ extension CollectionService: DependencyKey {
             },
             undoLast: {
                 try backend.invoke(.undoLastAction)
+            },
+            getPreferences: {
+                try backend.invoke(.getPreferences)
+            },
+            setPreferences: { preferences in
+                try backend.invoke(.setPreferences(preferences))
             }
         )
     }()

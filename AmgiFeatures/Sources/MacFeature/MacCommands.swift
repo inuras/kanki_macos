@@ -3,6 +3,7 @@
 //  MacFeature
 //
 
+import AnkiKit
 public import SwiftUI
 
 /// Menu-bar commands, routed to the key window's `MacAppModel`.
@@ -13,8 +14,22 @@ public struct MacCommands: Commands {
     public init() {}
 
     public var body: some Commands {
-        // The document-style "New" item has nothing to create here.
-        CommandGroup(replacing: .newItem) {}
+        // File ▸ New makes notes and decks here, not documents.
+        CommandGroup(replacing: .newItem) {
+            Button("Add Cards…") {
+                if let deck = model?.selectedDeckID {
+                    MacCoordinator.shared.requestAddCards(in: deck)
+                }
+                openWindow(id: MacWindowID.addCards)
+            }
+            .keyboardShortcut("n", modifiers: .command)
+
+            Button("New Deck…") {
+                model?.deckSheet = .newDeck(parent: nil)
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(model == nil)
+        }
         CommandGroup(after: .newItem) {
             Button("Import Deck…") {
                 model?.isPresentingImporter = true
@@ -30,6 +45,19 @@ public struct MacCommands: Commands {
             Divider()
         }
         CommandMenu("Collection") {
+            Button("Browse") {
+                MacCoordinator.shared.requestBrowse(deckFullName: model?.selectedNode?.fullName)
+                openWindow(id: MacWindowID.browse)
+            }
+            .keyboardShortcut("b", modifiers: .command)
+
+            Button("Deck Options…") {
+                if let node = model?.selectedNode { model?.deckSheet = .options(node) }
+            }
+            .disabled(model?.selectedNode == nil || model?.selectedNode?.isFiltered == true)
+
+            Divider()
+
             Button("Sync") {
                 Task { await model?.sync() }
             }
@@ -63,6 +91,8 @@ public struct MacCommands: Commands {
 /// Scene identifiers shared by the app target and the commands.
 public enum MacWindowID {
     public static let statistics = "statistics"
+    public static let browse = "browse"
+    public static let addCards = "add-cards"
 }
 
 extension FocusedValues {

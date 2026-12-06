@@ -131,6 +131,21 @@ public enum KeychainHelper: Sendable {
         deleteRaw(account: scoped(account))
     }
 
+    // macOS keeps credentials in the sandbox container instead of the login
+    // keychain; see FileCredentialStore for why.
+    #if os(macOS)
+    private static func saveRaw(account: String, value: String) throws {
+        try FileCredentialStore.save(account: account, value: value)
+    }
+
+    private static func loadRaw(account: String) -> String? {
+        FileCredentialStore.load(account: account)
+    }
+
+    private static func deleteRaw(account: String) {
+        FileCredentialStore.delete(account: account)
+    }
+    #else
     private static func saveRaw(account: String, value: String) throws {
         let data = Data(value.utf8)
         let identity: [String: Any] = [
@@ -187,6 +202,7 @@ public enum KeychainHelper: Sendable {
         ]
         SecItemDelete(query as CFDictionary)
     }
+    #endif
 }
 
 public enum KeychainError: Error, Sendable {

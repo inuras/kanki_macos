@@ -13,6 +13,7 @@ public struct MacRootView: View {
     @State private var model = MacAppModel()
     @State private var isDropTargeted = false
     @Environment(\.openWindow) private var openWindow
+    private let coordinator = MacCoordinator.shared
 
     public init() {}
 
@@ -24,6 +25,22 @@ public struct MacRootView: View {
             detail
         }
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add Cards", systemImage: "plus.rectangle.on.rectangle") {
+                    if let deck = model.selectedDeckID {
+                        coordinator.requestAddCards(in: deck)
+                    }
+                    openWindow(id: MacWindowID.addCards)
+                }
+                .help("Add a note (⌘N)")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Browse", systemImage: "magnifyingglass") {
+                    coordinator.requestBrowse(deckFullName: model.selectedNode?.fullName)
+                    openWindow(id: MacWindowID.browse)
+                }
+                .help("Search and edit your notes (⌘B)")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button("Import Deck", systemImage: "square.and.arrow.down") {
                     model.isPresentingImporter = true
@@ -80,7 +97,7 @@ public struct MacRootView: View {
         }
         .fileImporter(
             isPresented: $model.isPresentingImporter,
-            allowedContentTypes: [.ankiPackage],
+            allowedContentTypes: [.ankiPackage, .ankiCollectionPackage],
             allowsMultipleSelection: true
         ) { result in
             if case .success(let urls) = result {
@@ -88,7 +105,7 @@ public struct MacRootView: View {
             }
         }
         .dropDestination(for: URL.self) { urls, _ in
-            let packages = urls.filter { $0.pathExtension.lowercased() == "apkg" }
+            let packages = urls.filter { ["apkg", "colpkg"].contains($0.pathExtension.lowercased()) }
             guard !packages.isEmpty else { return false }
             Task { await model.importPackages(packages) }
             return true
@@ -101,6 +118,22 @@ public struct MacRootView: View {
         }
         // Route Finder opens to this window instead of spawning a new one.
         .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+        .confirmationDialog(
+            "Replace your collection?",
+            isPresented: Binding(
+                get: { model.pendingCollectionImport != nil },
+                set: { if !$0 { model.cancelCollectionImport() } }
+            ),
+            titleVisibility: .visible,
+            presenting: model.pendingCollectionImport
+        ) { _ in
+            Button("Replace Collection", role: .destructive) {
+                Task { await model.confirmCollectionImport() }
+            }
+            Button("Cancel", role: .cancel) { model.cancelCollectionImport() }
+        } message: { pending in
+            Text("\(pending.displayName) is a full collection backup. Importing it replaces every deck, card and review on this Mac. A backup of the current collection is saved first.")
+        }
         .alert(
             model.importResult?.title ?? "",
             isPresented: Binding(
@@ -113,8 +146,44 @@ public struct MacRootView: View {
         } message: { result in
             Text(result.message)
         }
+        .sheet(item: $model.deckSheet) { sheet in
+            switch sheet {
+            case .newDeck(let parent):
+                MacDeckNameSheet(mode: .create, parent: parent, decks: model.deckPickerItems) { fullName in
+                    try await model.createDeck(fullName: fullName)
+                }
+            case .rename(let node):
+                MacDeckNameSheet(mode: .rename(node), parent: nil, decks: model.deckPickerItems) { fullName in
+                    try await model.renameDeck(node.id, to: fullName)
+                }
+            case .options(let node):
+                MacDeckOptionsView(deck: node)
+            }
+        }
+        .confirmationDialog(
+            deletionTitle,
+            isPresented: Binding(
+                get: { model.deckPendingDeletion != nil },
+                set: { if !$0 { model.deckPendingDeletion = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: model.deckPendingDeletion
+        ) { _ in
+            Button("Delete Deck", role: .destructive) {
+                Task { await model.confirmDeckDeletion() }
+            }
+            Button("Cancel", role: .cancel) { model.deckPendingDeletion = nil }
+        } message: { node in
+            Text(deletionMessage(for: node))
+        }
         .focusedSceneValue(\.macAppModel, model)
         .task { await model.loadDecks() }
+        // Another window (or a sheet) changed the collection: refresh the
+        // counts. The model's own changes have already reloaded them.
+        .onChange(of: coordinator.lastChange) { _, change in
+            guard let change, change.isExternal(to: model) else { return }
+            Task { await model.loadDecks() }
+        }
     }
 
     @ViewBuilder
@@ -127,9 +196,7 @@ public struct MacRootView: View {
             // A new session per deck, never a reused one.
             .id(deck.id)
         } else if let node = model.selectedNode {
-            MacDeckOverview(node: node) {
-                model.studySelectedDeck()
-            }
+            MacDeckOverview(node: node, model: model)
         } else {
             ContentUnavailableView(
                 "Select a Deck",
@@ -144,7 +211,7 @@ public struct MacRootView: View {
             .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
             .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
             .overlay {
-                Label("Drop .apkg to import", systemImage: "square.and.arrow.down")
+                Label("Drop .apkg or .colpkg to import", systemImage: "square.and.arrow.down")
                     .font(.title2.weight(.semibold))
             }
             .padding(8)
@@ -155,6 +222,16 @@ public struct MacRootView: View {
         ProgressView("Importing…")
             .padding(24)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var deletionTitle: String {
+        guard let node = model.deckPendingDeletion else { return "" }
+        return "Delete “\(DeckPath.display(node.fullName))”?"
+    }
+
+    private func deletionMessage(for node: DeckTreeNode) -> String {
+        let subdecks = node.children.isEmpty ? "" : " and its subdecks"
+        return "The deck\(subdecks) and all of their cards are deleted."
     }
 
     private var fullSyncTitle: String {

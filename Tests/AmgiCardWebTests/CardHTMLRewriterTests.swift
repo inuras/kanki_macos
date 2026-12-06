@@ -34,6 +34,13 @@ import Testing
         #expect(Set(ids).count == 2)
     }
 
+    /// The Mac card view skips a reload when the HTML is unchanged; random ids
+    /// made every rewrite differ, so each redraw reloaded and replayed audio.
+    @Test func rewriteIsDeterministic() {
+        let input = "[sound:a.mp3] <img src=\"p.jpg\"> [sound:b.mp3]"
+        #expect(CardHTMLRewriter.rewrite(input) == CardHTMLRewriter.rewrite(input))
+    }
+
     @Test func filenameWithSpacesIsPercentEncoded() {
         let output = CardHTMLRewriter.rewrite("[sound:my sound.mp3]")
         #expect(output.contains("amgi-asset://media/my%20sound.mp3"))

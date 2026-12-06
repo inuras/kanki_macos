@@ -117,8 +117,8 @@ let project = Project(
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "LSApplicationCategoryType": "public.app-category.education",
-                // macOS counterpart of UIAppFonts: every font in the bundled Fonts folder.
-                "ATSApplicationFontsPath": "Fonts",
+                // Shown by the standard About panel, with Credits.rtf below it.
+                "NSHumanReadableCopyright": "© 2026 Aziz Khalfat. Licensed under the GNU AGPL v3.",
                 // Lets Finder open .apkg files with the app (double-click, drop on the Dock icon).
                 "CFBundleDocumentTypes": .array([
                     .dictionary([
@@ -126,6 +126,12 @@ let project = Project(
                         "CFBundleTypeRole": "Viewer",
                         "LSHandlerRank": "Alternate",
                         "LSItemContentTypes": .array(["com.amgiapp.anki-package"]),
+                    ]),
+                    .dictionary([
+                        "CFBundleTypeName": "Anki Collection Package",
+                        "CFBundleTypeRole": "Viewer",
+                        "LSHandlerRank": "Alternate",
+                        "LSItemContentTypes": .array(["com.amgiapp.anki-collection-package"]),
                     ]),
                 ]),
                 "UTImportedTypeDeclarations": .array([
@@ -137,13 +143,23 @@ let project = Project(
                             "public.filename-extension": .array(["apkg"]),
                         ]),
                     ]),
+                    .dictionary([
+                        "UTTypeIdentifier": "com.amgiapp.anki-collection-package",
+                        "UTTypeDescription": "Anki Collection Package",
+                        "UTTypeConformsTo": .array(["public.data", "public.archive"]),
+                        "UTTypeTagSpecification": .dictionary([
+                            "public.filename-extension": .array(["colpkg"]),
+                        ]),
+                    ]),
                 ]),
             ]),
             sources: ["Sources/Mac/**"],
+            // No Fonts folder: the bundled Korean fonts serve the iOS EPUB
+            // reader's font picker, which the Mac app doesn't have (3.1 MB).
             resources: [
                 "Resources/MacAssets.xcassets",
+                "Resources/Mac/Credits.rtf",
                 .folderReference(path: "Resources/mathjax"),
-                .folderReference(path: "Resources/Fonts"),
             ],
             entitlements: .file(path: "AmgiMac.entitlements"),
             dependencies: [

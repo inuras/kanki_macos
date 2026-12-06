@@ -58,6 +58,22 @@ struct AmgiMacApp: App {
         }
         .defaultSize(width: 900, height: 680)
 
+        Window("Browse", id: MacWindowID.browse) {
+            if startupError == nil {
+                MacBrowseWindow()
+                    .themedRoot()
+            }
+        }
+        .defaultSize(width: 1180, height: 720)
+
+        Window("Add Cards", id: MacWindowID.addCards) {
+            if startupError == nil {
+                MacAddCardsWindow()
+                    .themedRoot()
+            }
+        }
+        .defaultSize(width: 620, height: 640)
+
         Settings {
             MacSettingsView()
                 .themedRoot()

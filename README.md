@@ -31,8 +31,15 @@ an open-source iOS Anki client, and shares its engine and modules.
 
 - **Sync with AnkiWeb** or your own self-hosted sync server, including full
   upload/download when collections diverge.
-- **Deck browser**: your deck tree in a sidebar with New / Learning / Due
-  counts.
+- **Deck browser**: your deck tree in a sidebar with New / Learn / Due
+  counts. Subdecks sit in folders under their parent; drag a deck onto
+  another to nest it, and create, rename, move or delete decks without
+  typing Anki's `Parent::Child` syntax.
+- **Browse**: search your notes with Anki's search syntax, filter by deck,
+  card state, note type or tag, and edit or delete notes.
+- **Add Cards**: pick a note type and deck, fill the fields, press ⌘↩.
+- **Deck options**: daily limits, learning steps, lapses, burying, FSRS and
+  desired retention, per preset.
 - **Keyboard-first review** with desktop Anki's shortcuts. Cards render as full
   HTML: your templates' CSS, images, audio, MathJax and dark mode.
 - **Import `.apkg` decks** from the File menu, by dragging them onto the
@@ -40,7 +47,8 @@ an open-source iOS Anki client, and shares its engine and modules.
 - **Statistics window** with reviews, a heatmap, intervals and a forecast,
   filterable by deck.
 - **Settings**: appearance and theme, audio autoplay, interval labels on the
-  answer buttons, sync account, and a database check.
+  answer buttons, scheduling (next day starts at, learn-ahead limit,
+  timebox, remaining count), sync account, and a database check.
 - **Offline-first**: study without a connection and sync later.
 
 ## Keyboard shortcuts
@@ -53,6 +61,10 @@ an open-source iOS Anki client, and shares its engine and modules.
 | Undo | Z or ⌘Z |
 | Back to decks | Esc |
 | Study selected deck | ⌘↩ |
+| Add cards | ⌘N (⌘↩ adds the note) |
+| New deck | ⇧⌘N |
+| Browse | ⌘B |
+| Save note in Browse | ⌘S |
 | Sync | ⌘Y |
 | Import deck | ⇧⌘I |
 | Statistics | ⌘T |

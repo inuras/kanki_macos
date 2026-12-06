@@ -40,6 +40,18 @@ public final class AnkiBackend: Sendable {
         mediaFolderStorage.withLock { $0 }
     }
 
+    /// Path of the open collection file (`collection.anki2`), or nil before
+    /// the first `openCollection`. A full-collection import writes here.
+    public var currentCollectionPath: String? {
+        openPathsStorage.withLock { $0?.collection }
+    }
+
+    /// Path of the open collection's media database, or nil before the first
+    /// `openCollection`.
+    public var currentMediaDbPath: String? {
+        openPathsStorage.withLock { $0?.mediaDb }
+    }
+
     public init(preferredLangs: [String] = ["en"]) throws {
         let t0 = DispatchTime.now().uptimeNanoseconds
         defer {

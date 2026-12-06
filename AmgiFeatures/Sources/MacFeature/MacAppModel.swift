@@ -46,8 +46,30 @@ final class MacAppModel {
     var isPresentingImporter = false
     /// Result of the last import, shown in an alert.
     var importResult: ImportResult?
+    /// A `.colpkg` waiting for the user to confirm that it replaces the
+    /// collection. Already copied out of its security scope.
+    var pendingCollectionImport: PendingCollectionImport?
     /// Set while a review session owns the detail column.
     var studyingDeck: DeckInfo?
+    /// The deck sheet on screen: new deck, rename/move, or deck options.
+    var deckSheet: DeckSheet?
+    /// A deck waiting for the user to confirm its deletion.
+    var deckPendingDeletion: DeckTreeNode?
+
+    enum DeckSheet: Identifiable {
+        /// A new deck, optionally inside `parent` (a full name).
+        case newDeck(parent: String?)
+        case rename(DeckTreeNode)
+        case options(DeckTreeNode)
+
+        var id: String {
+            switch self {
+            case .newDeck(let parent): "new-\(parent ?? "")"
+            case .rename(let node): "rename-\(node.id.rawValue)"
+            case .options(let node): "options-\(node.id.rawValue)"
+            }
+        }
+    }
 
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
     @ObservationIgnored @Dependency(\.syncClient) private var syncClient
@@ -57,6 +79,12 @@ final class MacAppModel {
         let id = UUID()
         let title: String
         let message: String
+    }
+
+    struct PendingCollectionImport: Identifiable {
+        let id = UUID()
+        let displayName: String
+        let localCopy: URL
     }
 
     var tree: [DeckTreeNode] {
@@ -76,11 +104,45 @@ final class MacAppModel {
     }
 
     private static func find(_ id: DeckID, in nodes: [DeckTreeNode]) -> DeckTreeNode? {
-        for node in nodes {
-            if node.id == id { return node }
-            if let match = find(id, in: node.children) { return match }
+        nodes.node(withID: id)
+    }
+
+    /// Every deck in tree order, for parent pickers.
+    var deckPickerItems: [DeckPickerItem] { tree.pickerItems() }
+
+    // MARK: - Deck management
+
+    /// Creates a deck from its full name (`Parent::Child` nests it) and
+    /// selects it. Throws so the sheet can keep the user's input on failure.
+    func createDeck(fullName: String) async throws {
+        let creation = try await deckClient.create(fullName)
+        selectedDeckID = creation.id
+        await loadDecks()
+        MacCoordinator.shared.collectionDidChange(by: self)
+    }
+
+    /// Renames a deck. A new parent in `fullName` moves it, with its subdecks.
+    func renameDeck(_ id: DeckID, to fullName: String) async throws {
+        _ = try await deckClient.rename(id, fullName)
+        await loadDecks()
+        MacCoordinator.shared.collectionDidChange(by: self)
+    }
+
+    /// Deletes the deck awaiting confirmation, its subdecks and their cards.
+    func confirmDeckDeletion() async {
+        guard let node = deckPendingDeletion else { return }
+        deckPendingDeletion = nil
+        do {
+            _ = try await deckClient.delete(node.id)
+            if let selected = selectedDeckID, node.children.node(withID: selected) != nil || selected == node.id {
+                selectedDeckID = nil
+            }
+            await loadDecks()
+            MacCoordinator.shared.collectionDidChange(by: self)
+        } catch {
+            logger.error("Deck delete failed: \(error)")
+            importResult = ImportResult(title: "Couldn't Delete Deck", message: error.localizedDescription)
         }
-        return nil
     }
 
     func loadDecks() async {
@@ -96,39 +158,103 @@ final class MacAppModel {
     /// opened from Finder. Each file is copied out of its security scope
     /// first, as on iOS (`ImportHelper`), because the engine reads it by path.
     func importPackages(_ urls: [URL]) async {
-        let packages = urls.filter { $0.pathExtension.lowercased() == "apkg" }
-        guard !packages.isEmpty, !isImporting else { return }
+        guard !isImporting else { return }
+        let decks = urls.filter { $0.pathExtension.lowercased() == "apkg" }
+        let collections = urls.filter { $0.pathExtension.lowercased() == "colpkg" }
+        guard !decks.isEmpty || !collections.isEmpty else {
+            importResult = ImportResult(
+                title: "Nothing to Import",
+                message: "Kanki imports Anki deck packages (.apkg) and collection packages (.colpkg)."
+            )
+            return
+        }
+
+        // A collection package replaces everything, so it is confirmed first.
+        // Copy it now while the security scope from the drop or open panel is live.
+        if let collection = collections.first {
+            do {
+                pendingCollectionImport = PendingCollectionImport(
+                    displayName: collection.lastPathComponent,
+                    localCopy: try Self.copyOutOfScope(collection)
+                )
+            } catch {
+                importResult = ImportResult(title: "Couldn't Read File", message: error.localizedDescription)
+            }
+        }
+        guard !decks.isEmpty else { return }
+
         isImporting = true
         defer { isImporting = false }
-
         var summaries: [String] = []
         var failures: [String] = []
-        for url in packages {
+        for url in decks {
             do {
-                summaries.append("\(url.deletingPathExtension().lastPathComponent): \(try await importPackage(url))")
+                summaries.append("\(url.deletingPathExtension().lastPathComponent): \(try await importDeck(url))")
             } catch {
                 logger.error("Import failed for \(url.lastPathComponent): \(error)")
                 failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
         }
         await loadDecks()
+        MacCoordinator.shared.collectionDidChange(by: self)
         importResult = ImportResult(
             title: failures.isEmpty ? "Import Complete" : "Import Finished with Errors",
             message: (summaries + failures).joined(separator: "\n")
         )
     }
 
-    private func importPackage(_ url: URL) async throws -> String {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let copy = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension("apkg")
-        try FileManager.default.copyItem(at: url, to: copy)
+    /// Runs the confirmed `.colpkg` import: the collection on this Mac is
+    /// backed up, then replaced by the package.
+    func confirmCollectionImport() async {
+        guard let pending = pendingCollectionImport, !isImporting else { return }
+        pendingCollectionImport = nil
+        isImporting = true
+        defer { isImporting = false }
+        defer { try? FileManager.default.removeItem(at: pending.localCopy) }
+        let service = importExportService
+        let path = pending.localCopy.path
+        do {
+            let backupPath = try await backendOffload { try service.importCollectionPackage(path) }
+            studyingDeck = nil
+            selectedDeckID = nil
+            await loadDecks()
+            MacCoordinator.shared.collectionDidChange(by: self)
+            importResult = ImportResult(
+                title: "Collection Replaced",
+                message: "\(pending.displayName) is now your collection. The previous one was saved to:\n\(backupPath)"
+            )
+        } catch {
+            logger.error("Collection import failed: \(error)")
+            await loadDecks()
+            importResult = ImportResult(title: "Collection Import Failed", message: error.localizedDescription)
+        }
+    }
+
+    func cancelCollectionImport() {
+        if let pending = pendingCollectionImport {
+            try? FileManager.default.removeItem(at: pending.localCopy)
+        }
+        pendingCollectionImport = nil
+    }
+
+    private func importDeck(_ url: URL) async throws -> String {
+        let copy = try Self.copyOutOfScope(url)
         defer { try? FileManager.default.removeItem(at: copy) }
         let service = importExportService
         let path = copy.path
         return try await backendOffload { try service.importAnkiPackage(path) }
+    }
+
+    /// Finder drops and the open panel hand out security-scoped URLs; the
+    /// engine wants a plain path inside the sandbox (same as iOS ImportHelper).
+    private static func copyOutOfScope(_ url: URL) throws -> URL {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension(url.pathExtension)
+        try FileManager.default.copyItem(at: url, to: copy)
+        return copy
     }
 
     func sync() async {
@@ -146,6 +272,7 @@ final class MacAppModel {
             let summary = try await syncClient.sync()
             syncStatus = Self.describe(summary)
             await loadDecks()
+            MacCoordinator.shared.collectionDidChange(by: self)
         } catch let error as SyncError where error == .fullSyncRequired {
             syncStatus = nil
             fullSyncPrompt = .diverged
@@ -171,6 +298,7 @@ final class MacAppModel {
             try await syncClient.fullSync(direction)
             syncStatus = "Sync complete"
             await loadDecks()
+            MacCoordinator.shared.collectionDidChange(by: self)
         } catch {
             logger.error("Full sync failed: \(error)")
             syncStatus = "Sync failed: \(error.localizedDescription)"

@@ -29,6 +29,10 @@ enum MacCardDocument {
         let textColor = isDarkMode ? "#f5f5f5" : "#1a1a1a"
         let background = isDarkMode ? "#1e1e1e" : "#ffffff"
         let skippedJSON = (try? JSONEncoder().encode(skipped)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        let mathJaxScripts = containsMath(cardHTML) ? """
+        <script src="\(CardAssetPath.mathJaxConfigScriptURLString)"></script>
+        <script src="\(CardAssetPath.mathJaxCoreScriptURLString)" async></script>
+        """ : ""
 
         return """
         <!DOCTYPE html>
@@ -48,8 +52,7 @@ enum MacCardDocument {
         .amgi-play:hover { opacity: 1; }
         </style>
         <style>\(css)</style>
-        <script src="\(CardAssetPath.mathJaxConfigScriptURLString)"></script>
-        <script src="\(CardAssetPath.mathJaxCoreScriptURLString)" async></script>
+        \(mathJaxScripts)
         </head>
         <body class="card card\(ordinal + 1) \(nightClass)">
         \(body)
@@ -95,5 +98,13 @@ enum MacCardDocument {
         </body>
         </html>
         """
+    }
+
+    /// MathJax is 1.3 MB of script, and the page is rebuilt on every flip, so
+    /// it is loaded only for a side that has something to typeset: Anki's
+    /// rendered `\(…\)` / `\[…\]` delimiters, or a raw `<anki-mathjax>` tag.
+    static func containsMath(_ html: String) -> Bool {
+        html.contains(#"\("#) || html.contains(#"\["#)
+            || html.range(of: "<anki-mathjax", options: .caseInsensitive) != nil
     }
 }

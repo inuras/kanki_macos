@@ -77,6 +77,12 @@ enum SchedulerMethod {
     static let simulateFsrsWorkload: UInt32 = 34
 }
 
+/// ConfigService (9), in `config.proto` declaration order.
+enum ConfigMethod {
+    static let getPreferences: UInt32 = 9
+    static let setPreferences: UInt32 = 10
+}
+
 enum DeckConfigMethod {
     static let getDeckConfig: UInt32 = 1
     static let getDeckConfigsForUpdate: UInt32 = 6

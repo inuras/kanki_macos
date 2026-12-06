@@ -18,23 +18,33 @@ public enum CardHTMLRewriter {
         return set
     }()
 
+    // Compiled once: `rewrite` runs on every card side shown.
+    private static let soundRegex = try! NSRegularExpression(pattern: #"\[sound:([^\]]+)\]"#)
+    private static let imageSrcRegex = try! NSRegularExpression(
+        pattern: #"<img([^>]*?)\ssrc=(["'])([^"']+)\2"#,
+        options: [.caseInsensitive]
+    )
+
     public static func rewrite(_ body: String) -> String {
         rewriteImageSrcs(rewriteSoundMarkers(body))
     }
 
+    /// Audio ids are numbered in document order, never random: the same card
+    /// side must rewrite to the same HTML, or the web view sees a new page on
+    /// every redraw, reloads it and replays its audio.
     private static func rewriteSoundMarkers(_ body: String) -> String {
-        let pattern = #"\[sound:([^\]]+)\]"#
-        let regex = try! NSRegularExpression(pattern: pattern)
         let ns = body as NSString
         var result = ""
         result.reserveCapacity(ns.length)
         var cursor = 0
-        regex.enumerateMatches(in: body, range: NSRange(location: 0, length: ns.length)) { match, _, _ in
+        var index = 0
+        soundRegex.enumerateMatches(in: body, range: NSRange(location: 0, length: ns.length)) { match, _, _ in
             guard let match else { return }
             result += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
             let filename = ns.substring(with: match.range(at: 1))
             let encoded = filename.addingPercentEncoding(withAllowedCharacters: Self.safeFilenameAllowed) ?? filename
-            let id = "amgi-audio-\(UUID().uuidString)"
+            let id = "amgi-audio-\(index)"
+            index += 1
             result += """
             <button class="amgi-play" onclick="amgiPlay('\(id)')" aria-label="Play audio">\u{25B6}</button>\
             <audio id="\(id)" src="amgi-asset://media/\(encoded)" preload="metadata"></audio>
@@ -51,13 +61,11 @@ public enum CardHTMLRewriter {
     /// (`<img src=x.jpg>`) or escaped quotes inside a quoted src
     /// (`src="foo\"bar.jpg"`). Anki's card renderer never emits either.
     private static func rewriteImageSrcs(_ body: String) -> String {
-        let pattern = #"<img([^>]*?)\ssrc=(["'])([^"']+)\2"#
-        let regex = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
         let ns = body as NSString
         var result = ""
         result.reserveCapacity(ns.length)
         var cursor = 0
-        regex.enumerateMatches(in: body, range: NSRange(location: 0, length: ns.length)) { match, _, _ in
+        imageSrcRegex.enumerateMatches(in: body, range: NSRange(location: 0, length: ns.length)) { match, _, _ in
             guard let match else { return }
             let fullRange = match.range
             let attrs = ns.substring(with: match.range(at: 1))
