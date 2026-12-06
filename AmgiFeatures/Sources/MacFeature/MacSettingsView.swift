@@ -321,11 +321,18 @@ private struct AISettings: View {
     @Bindable private var server = KankiMCPServer.shared
     @Environment(\.openWindow) private var openWindow
     @State private var showsToken = false
+    @AppStorage(AIPreferences.showsToolbarButtonKey) private var showsToolbarButton = true
 
     var body: some View {
         Form {
             Section {
                 AIHeader()
+            }
+
+            Section {
+                Toggle("Show AI button in the toolbar", isOn: $showsToolbarButton)
+            } footer: {
+                Text("When hidden, turn AI on or off from Collection ▸ Allow AI Assistants or here.")
             }
 
             if server.isEnabled {

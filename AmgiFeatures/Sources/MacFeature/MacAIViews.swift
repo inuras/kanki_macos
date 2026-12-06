@@ -6,6 +6,12 @@
 import AppKit
 import SwiftUI
 
+/// Kanki's own AI settings, kept in the standard user defaults.
+enum AIPreferences {
+    /// Whether the main window's toolbar shows the AI button.
+    static let showsToolbarButtonKey = "ai.showsToolbarButton"
+}
+
 /// The AI panel the main window's toolbar opens: one switch, how to connect
 /// an assistant, things to ask it, and what it has done.
 struct MacAIPanel: View {

@@ -15,6 +15,7 @@ public struct MacRootView: View {
     @State private var isDropTargeted = false
     @Environment(\.openWindow) private var openWindow
     @Environment(\.palette) private var palette
+    @AppStorage(AIPreferences.showsToolbarButtonKey) private var showsAIButton = true
     private let coordinator = MacCoordinator.shared
 
     public init() {}
@@ -71,8 +72,10 @@ public struct MacRootView: View {
                 .disabled(model.isSyncing)
                 .help(model.syncStatus.map { Text(verbatim: $0) } ?? Text("Sync with your server (⌘Y)"))
             }
-            ToolbarItem(placement: .primaryAction) {
-                AIToolbarButton()
+            if showsAIButton {
+                ToolbarItem(placement: .primaryAction) {
+                    AIToolbarButton()
+                }
             }
         }
         .sheet(isPresented: $model.isPresentingLogin) {

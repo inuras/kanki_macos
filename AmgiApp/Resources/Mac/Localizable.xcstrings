@@ -6153,6 +6153,28 @@
         }
       }
     },
+    "Show AI button in the toolbar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le bouton IA dans la barre d’outils"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el botón de IA en la barra de herramientas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Taste in der Symbolleiste zeigen"
+          }
+        }
+      }
+    },
     "Show Answer" : {
       "localizations" : {
         "fr" : {
@@ -7645,6 +7667,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lebhaft"
+          }
+        }
+      }
+    },
+    "When hidden, turn AI on or off from Collection ▸ Allow AI Assistants or here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois masqué, activez ou désactivez l’IA via Collection ▸ Autoriser les assistants IA, ou ici."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está oculto, activa o desactiva la IA en Colección ▸ Permitir asistentes de IA, o aquí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn sie ausgeblendet ist, schalte die KI über Sammlung ▸ KI-Assistenten erlauben oder hier ein oder aus."
           }
         }
       }
