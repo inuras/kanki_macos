@@ -2903,6 +2903,28 @@
         }
       }
     },
+    "Check Now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher maintenant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar ahora"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt suchen"
+          }
+        }
+      }
+    },
     "Check failed: %@" : {
       "localizations" : {
         "fr" : {
@@ -2921,6 +2943,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Überprüfung fehlgeschlagen: %@"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher les mises à jour…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar actualizaciones…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Updates suchen …"
+          }
+        }
+      }
+    },
+    "Check for updates automatically" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher les mises à jour automatiquement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar actualizaciones automáticamente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch nach Updates suchen"
           }
         }
       }
@@ -3691,6 +3757,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Notiz konnte nicht hinzugefügt werden: %@"
+          }
+        }
+      }
+    },
+    "Couldn't check for updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de rechercher les mises à jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron buscar actualizaciones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates konnten nicht gesucht werden"
           }
         }
       }
@@ -4629,6 +4717,28 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herunterladen"
+          }
+        }
+      }
+    },
     "Download from Server" : {
       "localizations" : {
         "fr" : {
@@ -5563,6 +5673,28 @@
         }
       }
     },
+    "GitHub answered with status %lld." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub a répondu avec le statut %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub respondió con el estado %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub antwortete mit Status %lld."
+          }
+        }
+      }
+    },
     "Good" : {
       "localizations" : {
         "fr" : {
@@ -6179,6 +6311,28 @@
         }
       }
     },
+    "Kanki %@ is available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki %@ est disponible"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki %@ está disponible"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki %@ ist verfügbar"
+          }
+        }
+      }
+    },
     "Kanki imports Anki deck packages (.apkg) and collection packages (.colpkg)." : {
       "localizations" : {
         "fr" : {
@@ -6197,6 +6351,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanki importiert Anki-Stapelpakete (.apkg) und Sammlungspakete (.colpkg)."
+          }
+        }
+      }
+    },
+    "Kanki is up to date" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki est à jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki está actualizado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki ist auf dem neuesten Stand"
+          }
+        }
+      }
+    },
+    "Kanki looks on GitHub for a new version once a day. Nothing is downloaded until you choose to." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki recherche une nouvelle version sur GitHub une fois par jour. Rien n’est téléchargé sans votre accord."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki busca una nueva versión en GitHub una vez al día. No se descarga nada hasta que tú lo decidas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanki sucht einmal am Tag auf GitHub nach einer neuen Version. Es wird nichts geladen, bevor du es möchtest."
           }
         }
       }
@@ -6307,6 +6505,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fehlversuche"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
           }
         }
       }
@@ -8005,6 +8225,28 @@
         }
       }
     },
+    "Open the downloaded Kanki.dmg, quit Kanki, then drag the new Kanki into Applications to replace this one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez le fichier Kanki.dmg téléchargé, quittez Kanki, puis faites glisser le nouveau Kanki dans Applications pour remplacer celui-ci."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el archivo Kanki.dmg descargado, sal de Kanki y arrastra el nuevo Kanki a Aplicaciones para reemplazar este."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die geladene Kanki.dmg, beende Kanki und zieh das neue Kanki in den Ordner „Programme“, um dieses zu ersetzen."
+          }
+        }
+      }
+    },
     "Optimize All Presets" : {
       "localizations" : {
         "fr" : {
@@ -8639,6 +8881,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lernstufen für das Wiedererlernen"
+          }
+        }
+      }
+    },
+    "Release Notes on GitHub" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes de version sur GitHub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas de la versión en GitHub"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionshinweise auf GitHub"
           }
         }
       }
@@ -10325,6 +10589,28 @@
         }
       }
     },
+    "Skip This Version" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer cette version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir esta versión"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version überspringen"
+          }
+        }
+      }
+    },
     "Sort Field" : {
       "localizations" : {
         "fr" : {
@@ -11809,6 +12095,28 @@
         }
       }
     },
+    "Updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizaciones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
     "Upload Collection?" : {
       "localizations" : {
         "fr" : {
@@ -11937,6 +12245,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benutzername"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "Version %@ is the newest version." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version %@ est la plus récente."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión %@ es la más reciente."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ ist die neueste Version."
           }
         }
       }
@@ -12123,6 +12475,28 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "You have version %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez la version %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes la versión %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast Version %@."
           }
         }
       }

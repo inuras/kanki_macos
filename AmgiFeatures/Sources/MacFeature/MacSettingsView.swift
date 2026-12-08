@@ -55,8 +55,31 @@ private struct GeneralSettings: View {
             }
 
             LanguagePicker()
+
+            UpdateSettings()
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Whether Kanki looks for a new version by itself, and a way to look now.
+private struct UpdateSettings: View {
+    @Bindable private var updater = MacUpdater.shared
+
+    var body: some View {
+        Section {
+            Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+            LabeledContent("Version \(updater.currentVersion)") {
+                Button("Check Now") {
+                    Task { await updater.checkNow() }
+                }
+                .disabled(updater.activity == .checking)
+            }
+        } header: {
+            Text("Updates")
+        } footer: {
+            Text("Kanki looks on GitHub for a new version once a day. Nothing is downloaded until you choose to.")
+        }
     }
 }
 

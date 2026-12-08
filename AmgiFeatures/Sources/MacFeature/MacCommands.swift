@@ -15,6 +15,12 @@ public struct MacCommands: Commands {
     public init() {}
 
     public var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") {
+                Task { await MacUpdater.shared.checkNow() }
+            }
+            .disabled(MacUpdater.shared.activity == .checking)
+        }
         // File ▸ New makes notes and decks here, not documents.
         CommandGroup(replacing: .newItem) {
             Button("Add Cards…") {

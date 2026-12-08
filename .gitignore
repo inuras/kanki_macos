@@ -38,3 +38,6 @@ design/
 Derived/
 Tuist/.build/
 Tuist/.tuist-cache/
+
+# Release disk images and notes made for GitHub releases
+dist/

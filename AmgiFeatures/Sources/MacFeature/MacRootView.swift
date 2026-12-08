@@ -201,6 +201,7 @@ public struct MacRootView: View {
         }
         .focusedSceneValue(\.macAppModel, model)
         .task { await model.loadDecks() }
+        .macUpdatePrompts()
         // Another window (or a sheet) changed the collection: refresh the
         // counts. The model's own changes have already reloaded them.
         .onChange(of: coordinator.lastChange) { _, change in
