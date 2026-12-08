@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanki: Privacy Policy</title>
+<link rel="icon" type="image/png" href="kanki-icon.png">
+<style>
+  :root { --bg:#fbfbfd; --text:#1d1d1f; --muted:#5f6470; --line:#e3e5ea; --accent:#2f7fe0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111214; --text:#f2f2f4; --muted:#a4a8b1; --line:#2c2e33; --accent:#4c95ee; } }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  main { max-width:720px; margin:0 auto; padding:48px 24px 80px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { display:inline-flex; align-items:center; gap:10px; font-weight:650; color:var(--text); }
+  .back img { width:28px; height:28px; }
+  h1 { font-size:40px; letter-spacing:-0.02em; margin:40px 0 4px; }
+  .updated { color:var(--muted); margin:0 0 32px; }
+  h2 { font-size:22px; margin:36px 0 8px; }
+  p, li { color:var(--muted); } strong { color:var(--text); }
+  .summary { border:1px solid var(--line); border-radius:12px; padding:18px 22px; }
+  .summary p { margin:0; color:var(--text); }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./"><img src="kanki-icon.png" alt="">Kanki</a>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: December 8, 2026</p>
+
+  <div class="summary"><p><strong>In short:</strong> Kanki does not collect, track or sell anything about you. Your flashcards stay on your Mac and go only to the sync server you choose.</p></div>
+
+  <h2>Data stored on your Mac</h2>
+  <p>Your collection (decks, notes, cards, media and review history) is stored locally on your Mac. Your sync login is kept in the macOS Keychain. Kanki has no accounts of its own and no servers of its own.</p>
+
+  <h2>Sync</h2>
+  <p>If you sign in to sync, Kanki sends your collection to the server you chose: <strong>AnkiWeb</strong> (run by Ankitects Pty Ltd) or a <strong>self-hosted sync server</strong> whose address you entered. That data is then handled under that server's own privacy policy, for AnkiWeb <a href="https://ankiweb.net/account/privacy">ankiweb.net/account/privacy</a>. If you never sign in, nothing leaves your Mac.</p>
+
+  <h2>No analytics or tracking</h2>
+  <p>Kanki contains no analytics, advertising, crash-reporting or tracking code, and does not send usage data to the developer or anyone else.</p>
+
+  <h2>AI assistants (optional)</h2>
+  <p>Kanki's built-in MCP server is off by default. When you turn it on, it listens only on your own Mac (<code>127.0.0.1</code>) and accepts only requests that carry the token shown in the AI panel. An assistant you connect can read and change your notes. If that assistant sends data to an online AI service, its provider's privacy policy applies to that data. Turn the switch off at any time to cut access.</p>
+
+  <h2>Children</h2>
+  <p>Kanki collects no personal information from anyone, including children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions? Open an issue on <a href="https://github.com/inuras/kanki_macos/issues">GitHub</a>.</p>
+
+  <footer>Kanki is an independent project, not affiliated with or endorsed by Ankitects. "Anki" is a trademark of Ankitects Pty Ltd.</footer>
+</main>
+</body>
+</html>
